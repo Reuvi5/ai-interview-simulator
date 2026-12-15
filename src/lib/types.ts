@@ -1,0 +1,111 @@
+import type { Role } from "./roles";
+
+export type LengthKey = "short" | "standard";
+
+export const LENGTHS: Record<LengthKey, { label: string; questions: number; blurb: string }> = {
+  short: { label: "Short", questions: 3, blurb: "3 questions" },
+  standard: { label: "Standard", questions: 5, blurb: "5 questions" },
+};
+
+export type InterviewStatus = "in_progress" | "completed" | "ended_early" | "failed";
+
+export const STATUS_LABEL: Record<InterviewStatus, string> = {
+  in_progress: "In progress",
+  completed: "Completed",
+  ended_early: "Ended early",
+  failed: "Failed",
+};
+
+export type Interview = {
+  id: string;
+  ownerId: string;
+  ownerEmail?: string;
+  ownerName?: string;
+  targetRole: string | null;
+  lengthKey: LengthKey;
+  plannedQuestions: number;
+  status: InterviewStatus;
+  failureReason: string | null;
+  startedAt: string;
+  endedAt: string | null;
+  deletedByUser: boolean;
+};
+
+export type Turn = {
+  id: string;
+  interviewId: string;
+  idx: number;
+  kind: "main" | "followup";
+  mainNumber: number;
+  followupNumber: number;
+  questionText: string;
+  askedAt: string;
+  answeredAt: string | null;
+  liveTranscript: string | null;
+  answerTranscript: string | null;
+  transcriptSource: string | null;
+  transcriptionStatus: "pending" | "done" | "failed" | "empty";
+  audioKey: string | null;
+  audioMime: string | null;
+  timeToStartMs: number | null;
+  answerLengthMs: number | null;
+  endedByTimeout: boolean;
+};
+
+export type ReportRow = {
+  id: string;
+  interviewId: string;
+  status: "pending" | "ready" | "failed";
+  promptVersion: string | null;
+  model: string | null;
+  fixes: { text: string; answerLabel: string | null }[];
+  error: string | null;
+  attempts: number;
+  readyAt: string | null;
+};
+
+export type AnswerFeedbackRow = {
+  turnId: string;
+  note: string;
+  quote: string | null;
+  fillerCount: number | null;
+  fillerPerMin: number | null;
+  fillerFlagged: boolean;
+  fillerExamples: { phrase: string; context: string }[] | null;
+  answerLengthMs: number | null;
+  lengthFlagged: boolean;
+  rambling: boolean;
+  ramblingQuote: string | null;
+  timeToStartMs: number | null;
+  startFlagged: boolean;
+};
+
+export type Viewer = { accountId: string; email: string; role: Role };
+
+/** The answer label used in the report and in the fixes that point at it. */
+export function turnLabel(t: Pick<Turn, "kind" | "mainNumber" | "followupNumber">): string {
+  return t.kind === "main"
+    ? `Answer ${t.mainNumber}`
+    : `Answer ${t.mainNumber}, follow-up ${t.followupNumber}`;
+}
+
+export type ReportTurn = {
+  id: string;
+  label: string;
+  kind: "main" | "followup";
+  mainNumber: number;
+  followupNumber: number;
+  question: string;
+  transcript: string;
+  transcriptSource: string | null;
+  transcriptionStatus: string;
+  hasAudio: boolean;
+  answered: boolean;
+};
+
+export type ReportPayload = {
+  report: ReportRow | null;
+  rating: { score: number; comment: string | null } | null;
+  answers: AnswerFeedbackRow[];
+  turns: ReportTurn[];
+};

@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { endSession } from "@/app/actions";
+import type { SessionUser } from "@/lib/auth";
+import { isStaff, roleLabel } from "@/lib/roles";
+import { BrandLock } from "./Brand";
+
+type Props = { user: SessionUser; active?: "new" | "history" | "team" };
+
+export function AppHeader({ user, active }: Props) {
+  const items: { key: Props["active"]; href: string; label: string }[] = [
+    { key: "new", href: "/new", label: "New interview" },
+    { key: "history", href: "/history", label: "History" },
+  ];
+  if (isStaff(user.role)) items.push({ key: "team", href: "/team", label: "Team view" });
+
+  const initials = (user.name || user.email)
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-line bg-page/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+        <Link href="/new" className="shrink-0" aria-label="Interview Simulator home">
+          <BrandLock size={26} />
+        </Link>
+
+        <nav className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:mx-0 sm:w-auto">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active === item.key ? "page" : undefined}
+              className={`rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors ${
+                active === item.key
+                  ? "bg-accent-soft font-semibold text-accent-ink"
+                  : "text-ink-soft hover:bg-raised hover:text-ink"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2.5">
+          {isStaff(user.role) && (
+            <span className="pill hidden bg-accent-soft text-accent-ink sm:inline-flex">
+              {roleLabel(user.role)}
+            </span>
+          )}
+          <span
+            className="grid size-7 place-items-center rounded-full bg-raised text-[0.6875rem] font-semibold text-ink-soft"
+            title={user.email}
+            aria-hidden
+          >
+            {initials}
+          </span>
+          <span className="hidden max-w-[11rem] truncate text-sm text-ink-soft sm:inline">
+            {user.name}
+          </span>
+          <form action={endSession}>
+            <button type="submit" className="btn btn-ghost px-2.5 py-1.5 text-sm">
+              Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+  );
+}

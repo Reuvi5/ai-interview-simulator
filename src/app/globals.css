@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   Design tokens. One accent, one warning, a neutral ramp, and a dark variant
+   driven by the viewer's own system setting.
+   -------------------------------------------------------------------------- */
+
+@theme {
+  --color-page: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-raised: #f4f2ee;
+  --color-line: #e4e0d8;
+  --color-line-strong: #cfc9bd;
+  --color-ink: #16181c;
+  --color-ink-soft: #52575f;
+  --color-ink-faint: #868d97;
+  --color-accent: #1f4ed8;
+  --color-accent-soft: #e8edfd;
+  --color-accent-ink: #15328c;
+  --color-flag: #a4461b;
+  --color-flag-soft: #fdeee5;
+  --color-ok: #1d6b4a;
+  --color-ok-soft: #e7f4ed;
+  --color-live: #b42318;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Iowan Old Style, Palatino, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-card: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-page: #101114;
+    --color-surface: #181a1f;
+    --color-raised: #20232a;
+    --color-line: #2b2f37;
+    --color-line-strong: #3d434e;
+    --color-ink: #f2f3f5;
+    --color-ink-soft: #b2b8c2;
+    --color-ink-faint: #828995;
+    --color-accent: #7f9cff;
+    --color-accent-soft: #1c2440;
+    --color-accent-ink: #c3d0ff;
+    --color-flag: #f0a070;
+    --color-flag-soft: #33210f;
+    --color-ok: #6ad19d;
+    --color-ok-soft: #122a1f;
+    --color-live: #ff7a70;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv05", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Repeated patterns
+   -------------------------------------------------------------------------- */
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      transform 100ms ease,
+      opacity 140ms ease;
+    text-align: center;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-primary {
+      color: #0e1016;
+    }
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .btn-secondary {
+    background: var(--color-surface);
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink-soft);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  .btn-danger {
+    background: transparent;
+    border-color: var(--color-line-strong);
+    color: var(--color-flag);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-flag-soft);
+  }
+
+  .btn-lg {
+    padding: 0.8125rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 10px;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .field::placeholder {
+    color: var(--color-ink-faint);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.375rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    padding: 0.1875rem 0.5625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);
+    font-weight: 650;
+    letter-spacing: -0.021em;
+    line-height: 1.12;
+  }
+
+  .h2 {
+    font-size: 1.125rem;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+  }
+
+  .muted {
+    color: var(--color-ink-soft);
+  }
+
+  .faint {
+    color: var(--color-ink-faint);
+  }
+
+  .quote {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-raised) 25%,
+      var(--color-line) 37%,
+      var(--color-raised) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.listening-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--color-live);
+  animation: pulse-ring 1.6s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}

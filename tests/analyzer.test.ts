@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
+
+const TRANSCRIPT =
+  "Last spring my project partner wanted to rewrite our whole backend two weeks before the " +
+  "deadline. I pulled the test timings and showed him it would cost us four days.";
+
+test("a quote that really appears in the answer is kept as written", () => {
+  assert.equal(
+    verifyQuote("rewrite our whole backend", TRANSCRIPT),
+    "rewrite our whole backend",
+  );
+});
+
+test("punctuation and case differences do not reject a real quote", () => {
+  assert.equal(verifyQuote('"Rewrite our whole backend!"', TRANSCRIPT), "Rewrite our whole backend!");
+});
+
+// F2 requires a quote on every answer, so a paraphrase must never be presented
+// as the candidate's own words.
+test("a paraphrase is replaced with a span the candidate actually said", () => {
+  const quote = verifyQuote("he wanted to redo the entire back end", TRANSCRIPT);
+  assert.ok(quote);
+  assert.ok(TRANSCRIPT.includes(quote.replace(/…$/, "")));
+});
+
+test("an empty transcript yields no quote rather than an invented one", () => {
+  assert.equal(verifyQuote("anything at all", ""), null);
+});
+
+function answer(overrides: Partial<AnalyzedAnswer>): AnalyzedAnswer {
+  return {
+    turnId: "t",
+    label: "Answer 1",
+    note: "",
+    quote: "something",
+    fillerCount: 0,
+    fillerPerMin: 0,
+    fillerFlagged: false,
+    fillerHits: [],
+    answerLengthMs: 60_000,
+    lengthFlagged: false,
+    rambling: false,
+    ramblingQuote: null,
+    timeToStartMs: 3_000,
+    startFlagged: false,
+    ...overrides,
+  };
+}
+
+test("fallback fixes come only from measurements that were taken", () => {
+  const fixes = derivedFixes([
+    answer({ label: "Answer 1", fillerCount: 9, fillerPerMin: 7.7, fillerFlagged: true }),
+    answer({ label: "Answer 2", answerLengthMs: 150_000, lengthFlagged: true }),
+    answer({ label: "Answer 3", timeToStartMs: 14_000, startFlagged: true }),
+  ]);
+  assert.ok(fixes.length >= 3);
+  assert.ok(fixes.some((f) => f.text.includes("9") && f.answerLabel === "Answer 1"));
+  assert.ok(fixes.some((f) => f.text.includes("2:30") && f.answerLabel === "Answer 2"));
+  assert.ok(fixes.some((f) => f.text.includes("14 seconds") && f.answerLabel === "Answer 3"));
+});
+
+test("a clean set of answers invents no fixes", () => {
+  assert.deepEqual(derivedFixes([answer({}), answer({ label: "Answer 2" })]), []);
+});

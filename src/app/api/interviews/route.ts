@@ -1,0 +1,92 @@
+import { assertWithinBudget, retryOnce } from "@/lib/ai";
+import { aiFailureMessage, fail, json } from "@/lib/api";
+import { currentUser } from "@/lib/auth";
+import {
+  capState,
+  createInterviewShell,
+  markEnded,
+  startFirstTurn,
+} from "@/lib/interviews";
+import { planQuestions } from "@/lib/interviewer";
+import { resetDescription } from "@/lib/time";
+import { LENGTHS, type LengthKey } from "@/lib/types";
+
+export const maxDuration = 45;
+
+export async function POST(request: Request) {
+  const user = await currentUser();
+  if (!user) return fail("You are not signed in.", 401);
+  if (!user.noticeAccepted) return fail("You have not accepted the recording notice.", 403);
+
+  let body: { targetRole?: unknown; length?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return fail("That request could not be read.", 400);
+  }
+
+  const lengthKey = String(body.length ?? "") as LengthKey;
+  if (!LENGTHS[lengthKey]) {
+    return fail("Choose a Short or Standard interview.", 400);
+  }
+
+  const rawRole = typeof body.targetRole === "string" ? body.targetRole.trim() : "";
+  if (rawRole.length > 80) {
+    return fail("Keep the target role under 80 characters.", 400);
+  }
+  const targetRole = rawRole.length > 0 ? rawRole : null;
+
+  // A3: the daily cap, checked before anything is created or spent.
+  const cap = await capState(user.accountId, user.role);
+  if (!cap.exempt && cap.remaining <= 0) {
+    return fail(
+      `You have started ${cap.used} of ${cap.cap} interviews today. The limit resets at ${resetDescription()}.`,
+      429,
+      { capReached: true, resetsAt: resetDescription() },
+    );
+  }
+
+  let interviewId: string | null = null;
+  try {
+    await assertWithinBudget();
+
+    const interview = await createInterviewShell({
+      accountId: user.accountId,
+      targetRole,
+      lengthKey,
+    });
+    interviewId = interview.id;
+
+    const questions = await retryOnce(() =>
+      planQuestions({
+        interviewId: interview.id,
+        targetRole,
+        count: LENGTHS[lengthKey].questions,
+      }),
+    );
+    const firstTurn = await startFirstTurn(interview.id, questions);
+
+    return json({
+      interviewId: interview.id,
+      turn: {
+        id: firstTurn.id,
+        text: firstTurn.questionText,
+        mainNumber: 1,
+        followupNumber: 0,
+        plannedQuestions: interview.plannedQuestions,
+      },
+    });
+  } catch (e) {
+    const { message, status } = aiFailureMessage(e);
+    if (interviewId) {
+      // The spec's rule: a failure is reported as a failure and saved as one.
+      // A failed interview does not count toward the daily cap.
+      await markEnded({
+        interviewId,
+        status: "failed",
+        failureReason: `Could not plan the questions. ${message}`,
+      });
+    }
+    return fail(message, status, { interviewId });
+  }
+}
