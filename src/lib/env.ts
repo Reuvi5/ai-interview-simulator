@@ -22,8 +22,26 @@ function emailList(name: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Hosting providers name the Postgres connection string differently depending
+ * on which integration created it - Vercel's Neon integration has used
+ * DATABASE_URL, POSTGRES_URL and POSTGRES_PRISMA_URL at various times. Accept
+ * any of them so a correctly provisioned database is never missed over a name.
+ * The pooled connection is preferred; the unpooled one is a last resort.
+ */
+function databaseUrl(): string {
+  return (
+    str("DATABASE_URL") ||
+    str("POSTGRES_URL") ||
+    str("POSTGRES_PRISMA_URL") ||
+    str("DATABASE_URL_UNPOOLED") ||
+    str("POSTGRES_URL_NON_POOLING") ||
+    ""
+  );
+}
+
 export const env = {
-  databaseUrl: str("DATABASE_URL"),
+  databaseUrl: databaseUrl(),
   openaiKey: str("OPENAI_API_KEY"),
   blobToken: str("BLOB_READ_WRITE_TOKEN"),
 
@@ -44,7 +62,7 @@ export const env = {
 /** Problems that would stop the app from working, for the health endpoint. */
 export function configProblems(): string[] {
   const problems: string[] = [];
-  if (!env.databaseUrl) problems.push("DATABASE_URL is not set");
+  if (!env.databaseUrl) problems.push("DATABASE_URL is not set (no Postgres connection string found)");
   if (!env.openaiKey) problems.push("OPENAI_API_KEY is not set");
   if (!process.env.AUTH_SECRET) problems.push("AUTH_SECRET is not set");
   if (!process.env.AUTH_GOOGLE_ID) problems.push("AUTH_GOOGLE_ID is not set");

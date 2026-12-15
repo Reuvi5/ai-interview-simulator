@@ -120,6 +120,18 @@ local development works; any other host must be HTTPS.
 | P5 HTTPS | `next.config.ts` headers |
 | Failure cases | `src/lib/audio.ts` (MIC_HELP), `aiFailureMessage` in `src/lib/api.ts`, `retryOnce` in `src/lib/ai.ts` |
 
+## A note on `npm audit`
+
+`npm audit` reports five advisories, all transitive: `undici` and
+`@fastify/busboy` arrive through `@vercel/blob`, and a pinned `postcss` sits
+inside Next's own build. Every one of them needs attacker-controlled input - a
+hostile URL, request header or CSS file. This app calls Blob storage with its
+own token and its own bytes, and compiles only its own stylesheet, so none of
+them is reachable by a visitor or a signed-in user. No non-breaking fix exists
+(`npm audit fix` changes nothing; `--force` moves Next across a major version),
+so they are left in place deliberately and will clear when the upstream
+packages publish patches.
+
 ## Cost
 
 Roughly **$0.05 to $0.15 per interview** on the default models: a few cents of
