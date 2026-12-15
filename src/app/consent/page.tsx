@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { acceptNotice, endSession } from "../actions";
 import { currentUser } from "@/lib/auth";
@@ -74,7 +75,15 @@ export default async function ConsentPage() {
       </div>
 
       <p className="mt-5 text-center text-sm text-ink-faint">
-        You cannot reach the rest of the product until you accept this notice.
+        You cannot reach the rest of the product until you accept this notice. The{" "}
+        <Link href="/privacy" className="underline underline-offset-4">
+          privacy page
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms" className="underline underline-offset-4">
+          terms
+        </Link>{" "}
+        set out the detail.
       </p>
     </div>
   );

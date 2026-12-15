@@ -287,6 +287,14 @@ export default async function DocsPage() {
               Practice tool. It does not replace a real interviewer.{" "}
               <Link href={user ? "/new" : "/"} className="underline underline-offset-4">
                 {user ? "Start an interview" : "Sign in to start"}
+              </Link>{" "}
+              &middot;{" "}
+              <Link href="/privacy" className="underline underline-offset-4">
+                Privacy
+              </Link>{" "}
+              &middot;{" "}
+              <Link href="/terms" className="underline underline-offset-4">
+                Terms
               </Link>
             </p>
           </footer>

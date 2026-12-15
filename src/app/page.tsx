@@ -202,11 +202,19 @@ export default async function LandingPage({
         </section>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-7 text-sm text-ink-faint">
+      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-7 text-sm text-ink-faint">
         <span>Practice tool. It does not replace a real interviewer.</span>
-        <Link href="/docs" className="underline-offset-4 hover:underline">
-          Documentation
-        </Link>
+        <span className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/docs" className="underline-offset-4 hover:underline">
+            Documentation
+          </Link>
+          <Link href="/privacy" className="underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="underline-offset-4 hover:underline">
+            Terms
+          </Link>
+        </span>
       </footer>
     </div>
   );
