@@ -105,7 +105,7 @@ local development works; any other host must be HTTPS.
 |---|---|
 | A1 signed-out lockout | `src/middleware.ts`, `src/lib/guards.ts` |
 | A2 any Google account | `src/lib/auth.ts` |
-| A3 three interviews a day | `capState` in `src/lib/interviews.ts`, enforced in `POST /api/interviews` |
+| A3 five interviews a day | `capState` in `src/lib/interviews.ts`, enforced in `POST /api/interviews` |
 | A4 recording notice | `src/app/consent/`, `acceptNotice` in `src/app/actions.ts` |
 | A5, A6 roles from an email list | `src/lib/roles.ts`, `TEAM_EMAILS` / `INSTRUCTOR_EMAILS` |
 | S1–S4 setup and microphone check | `src/components/SetupForm.tsx`, `MicCheck.tsx`, `src/lib/audio.ts` |

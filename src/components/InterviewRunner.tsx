@@ -18,7 +18,7 @@ const UI_INTERVAL_MS = 70;
 /** Pace of the browser's own voice, used only when the AI voice is unavailable. */
 const BROWSER_VOICE_RATE = 1.08;
 /** The AI voice is played faster than it's made, pitch unchanged, for a quicker pace. */
-const QUESTION_PLAYBACK_RATE = 1.25;
+const QUESTION_PLAYBACK_RATE = 1.15;
 
 export type RunnerTurn = {
   id: string;

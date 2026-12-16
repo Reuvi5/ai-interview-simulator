@@ -54,7 +54,7 @@ export const env = {
   teamEmails: emailList("TEAM_EMAILS"),
   instructorEmails: emailList("INSTRUCTOR_EMAILS"),
 
-  dailyCap: num("DAILY_INTERVIEW_CAP", 3),
+  dailyCap: num("DAILY_INTERVIEW_CAP", 5),
   timezone: str("APP_TIMEZONE", "America/New_York"),
   dailyBudgetUsd: num("DAILY_GLOBAL_BUDGET_USD", 25),
 };
