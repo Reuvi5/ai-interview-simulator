@@ -48,13 +48,13 @@ const SCHEMA = {
       items: {
         type: "object",
         properties: {
-          answer_id: { type: "string" },
+          answer_number: { type: "integer" },
           note: { type: "string" },
           quote: { type: "string" },
           rambling: { type: "boolean" },
           rambling_quote: { type: "string" },
         },
-        required: ["answer_id", "note", "quote", "rambling", "rambling_quote"],
+        required: ["answer_number", "note", "quote", "rambling", "rambling_quote"],
         additionalProperties: false,
       },
     },
@@ -64,9 +64,9 @@ const SCHEMA = {
         type: "object",
         properties: {
           text: { type: "string" },
-          answer_id: { type: "string" },
+          answer_number: { type: "integer" },
         },
-        required: ["text", "answer_id"],
+        required: ["text", "answer_number"],
         additionalProperties: false,
       },
     },
@@ -123,8 +123,8 @@ export async function analyze(args: {
 }): Promise<Analysis> {
   const body = args.turns
     .map(
-      (t) =>
-        `### ${t.label}\nQuestion: ${t.question}\nMeasured: ${measureSummary(t)}\n` +
+      (t, i) =>
+        `### [${i + 1}] ${t.label}\nQuestion: ${t.question}\nMeasured: ${measureSummary(t)}\n` +
         `What the candidate said, verbatim:\n"""${t.transcript}"""`,
     )
     .join("\n\n");
@@ -132,8 +132,14 @@ export async function analyze(args: {
   const fixCount = args.requireThreeFixes ? 3 : Math.min(3, args.turns.length);
 
   const result = await chatJson<{
-    answers: { answer_id: string; note: string; quote: string; rambling: boolean; rambling_quote: string }[];
-    fixes: { text: string; answer_id: string }[];
+    answers: {
+      answer_number: number;
+      note: string;
+      quote: string;
+      rambling: boolean;
+      rambling_quote: string;
+    }[];
+    fixes: { text: string; answer_number: number }[];
   }>({
     step: "report",
     interviewId: args.interviewId,
@@ -144,8 +150,9 @@ export async function analyze(args: {
       "voice, tone or delivery, because the transcript cannot show those.",
     user:
       (args.targetRole ? `Target role: ${args.targetRole}\n\n` : "") +
-      `Answers to review:\n\n${body}\n\n` +
-      `Return one entry per answer, using the exact answer_id headings above, with:\n` +
+      `Answers to review. Each heading starts with its number in square brackets:\n\n${body}\n\n` +
+      `Return exactly one entry for every answer above, in the same order. Set answer_number to ` +
+      `the number in square brackets for that answer. Each entry has:\n` +
       `- note: one or two sentences on how well it answered the question asked. Name what was ` +
       `there and what was missing. Do not mention filler words, timing or length here, because ` +
       `those are reported separately as numbers.\n` +
@@ -157,7 +164,7 @@ export async function analyze(args: {
       `where it circles or trails off. If false, an empty string.\n\n` +
       `Then return exactly ${fixCount} fixes. Each one:\n` +
       `- is a concrete change the candidate can make next time, not a restatement of a problem\n` +
-      `- names the single answer it comes from in answer_id, using an exact answer_id above\n` +
+      `- sets answer_number to the bracketed number of the single answer it comes from\n` +
       `- is one sentence that starts with an imperative verb and cites the evidence, in the style ` +
       `of "Get to the result sooner - in Answer 2 the outcome came after two minutes."\n` +
       `- is different from the other fixes. Rank them with the most valuable first.`,
@@ -166,13 +173,17 @@ export async function analyze(args: {
     maxOutputTokens: 2200,
   });
 
-  const byLabel = new Map(args.turns.map((t) => [t.label, t]));
-  const seen = new Set<string>();
+  const returned = result.answers ?? [];
+  // Match on the number we gave the model. If it numbered them differently but
+  // returned the right count, fall back to position - the order is fixed by the
+  // prompt. A per-answer note is too valuable to drop over a labelling quibble.
+  const positional = returned.length === args.turns.length;
   const answers: AnalyzedAnswer[] = [];
 
-  for (const turn of args.turns) {
-    const found = result.answers.find((a) => a.answer_id === turn.label && !seen.has(a.answer_id));
-    if (found) seen.add(found.answer_id);
+  args.turns.forEach((turn, index) => {
+    const found =
+      returned.find((a) => Number(a.answer_number) === index + 1) ??
+      (positional ? returned[index] : undefined);
     const fillers = countFillers(turn.transcript);
     const rate = fillerPerMinute(fillers.count, turn.answerLengthMs);
     const ramblingQuote =
@@ -200,7 +211,12 @@ export async function analyze(args: {
       timeToStartMs: turn.timeToStartMs,
       startFlagged: turn.timeToStartMs !== null && turn.timeToStartMs > SLOW_START_MS,
     });
-  }
+  });
+
+  const labelFor = (n: unknown): string | null => {
+    const i = Number(n) - 1;
+    return Number.isInteger(i) && i >= 0 && i < args.turns.length ? args.turns[i].label : null;
+  };
 
   const fixes: Fix[] = [];
   const pushFix = (text: string, label: string | null) => {
@@ -208,10 +224,10 @@ export async function analyze(args: {
     if (!t) return;
     if (fixes.some((f) => normalize(f.text) === normalize(t))) return;
     if (fixes.length >= fixCount) return;
-    fixes.push({ text: t, answerLabel: label && byLabel.has(label) ? label : null });
+    fixes.push({ text: t, answerLabel: label });
   };
 
-  for (const f of result.fixes ?? []) pushFix(f.text, f.answer_id);
+  for (const f of result.fixes ?? []) pushFix(f.text, labelFor(f.answer_number));
   for (const f of derivedFixes(answers)) pushFix(f.text, f.answerLabel);
 
   return { answers, fixes };
