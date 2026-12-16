@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
+import { clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
 
 const TRANSCRIPT =
   "Last spring my project partner wanted to rewrite our whole backend two weeks before the " +
@@ -63,4 +63,13 @@ test("fallback fixes come only from measurements that were taken", () => {
 
 test("a clean set of answers invents no fixes", () => {
   assert.deepEqual(derivedFixes([answer({}), answer({ label: "Answer 2" })]), []);
+});
+
+test("the overall score is always a whole number from 1 to 10", () => {
+  assert.equal(clampScore(7), 7);
+  assert.equal(clampScore(7.6), 8);
+  assert.equal(clampScore(0), 1);
+  assert.equal(clampScore(14), 10);
+  assert.equal(clampScore("9"), 9);
+  assert.equal(clampScore(undefined), 6);
 });

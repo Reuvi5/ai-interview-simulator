@@ -106,20 +106,22 @@ export default async function DocsPage() {
 
           <Section id="report" title="Reading the report">
             <p>
-              The report starts with the top three things to work on. After that, each answer has
-              its own section with:
+              The report starts with your score out of 10 and a short summary, followed by what
+              you did well and a few next steps to try. After that, each answer has its own section
+              with:
             </p>
             <ul className="mt-3 space-y-2">
               <Bullet>
                 <strong className="font-semibold">Feedback</strong> on what the answer did well and
-                what it was missing.
+                one thing to try next time.
               </Bullet>
               <Bullet>
                 <strong className="font-semibold">A quote</strong> from your answer that the
                 feedback refers to.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">Four stats</strong>, each marked OK or Flagged.
+                <strong className="font-semibold">Four stats</strong>, each marked Good or Room to
+                improve.
               </Bullet>
               <Bullet>
                 <strong className="font-semibold">Your recording and transcript</strong>, so you
@@ -134,8 +136,8 @@ export default async function DocsPage() {
 
           <Section id="measures" title="The four stats">
             <p>
-              Each stat is a simple count or time, flagged if it falls outside a set range.
-              They&rsquo;re not grades.
+              Each stat is a simple count or time, marked as room to improve if it falls outside a
+              set range.
             </p>
             <dl className="mt-4 space-y-4">
               <Measure
@@ -353,7 +355,7 @@ function Measure({
       <dd className="mt-1.5 space-y-1.5">
         <p>{definition}</p>
         <p>
-          <span className="font-semibold text-ink">Flagged when: </span>
+          <span className="font-semibold text-ink">Room to improve when: </span>
           {flag}
         </p>
         {note && <p className="text-[0.875rem] text-ink-faint">{note}</p>}

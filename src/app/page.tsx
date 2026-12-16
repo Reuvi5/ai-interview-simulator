@@ -27,15 +27,15 @@ const STEPS = [
   },
   {
     title: "Review your feedback",
-    body: "See the top three things to work on, a note on each answer, and stats like filler words and answer length.",
+    body: "Get a score out of 10, see what you did well, and pick up a few things to try next time.",
   },
 ];
 
 const MEASURES = [
-  { name: "Filler words", body: "Counts words like um, uh, and like. Flagged above 5 per minute." },
-  { name: "Answer length", body: "Time from your first word until you click Done answering. Flagged under 30 seconds or over 2 minutes." },
+  { name: "Filler words", body: "Counts words like um, uh, and like. Aim for 5 or fewer per minute." },
+  { name: "Answer length", body: "Time from your first word until you click Done answering. Aim for 30 seconds to 2 minutes." },
   { name: "Rambling", body: "Whether you repeat yourself or never get to the point. The report quotes where it happened." },
-  { name: "Time to start", body: "How long you waited before you started answering. Flagged over 10 seconds." },
+  { name: "Time to start", body: "How long you waited before you started answering. Aim for under 10 seconds." },
 ];
 
 export default async function LandingPage({
@@ -71,8 +71,8 @@ export default async function LandingPage({
             </h1>
             <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft">
               An AI interviewer asks you behavioral questions by voice and follows up on what you
-              say. When you&rsquo;re done, you get feedback on each answer, along with your
-              recording and transcript.
+              say. When you&rsquo;re done, you get a score out of 10 and feedback on each answer,
+              along with your recording and transcript.
             </p>
 
             <ul className="mt-7 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-ink-soft sm:grid-cols-2">
@@ -190,7 +190,8 @@ export default async function LandingPage({
             What the report measures
           </h2>
           <p className="mb-8 max-w-2xl text-ink-soft">
-            Every answer gets four stats. Anything outside the normal range is flagged.
+            Every answer gets four stats. Anything outside the usual range is marked as room to
+            improve.
           </p>
           <dl className="grid gap-5 sm:grid-cols-2">
             {MEASURES.map((m) => (

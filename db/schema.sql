@@ -138,3 +138,9 @@ CREATE TABLE IF NOT EXISTS interview_plans (
 );
 
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS generating_at timestamptz;
+
+-- Overall score out of 10, an encouraging summary and what went well.
+-- Reports written before these existed leave them empty.
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS score int;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS summary text;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS strengths jsonb NOT NULL DEFAULT '[]'::jsonb;

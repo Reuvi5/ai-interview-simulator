@@ -95,6 +95,8 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   const feedbackByTurn = new Map(data.answers.map((a) => [a.turnId, a]));
   const reviewed = data.turns.filter((t) => feedbackByTurn.has(t.id));
   const fixes = data.report?.fixes ?? [];
+  const strengths = data.report?.strengths ?? [];
+  const score = data.report?.score ?? null;
 
   return (
     <div className="space-y-6">
@@ -204,11 +206,53 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         </div>
       )}
 
+      {status === "ready" && reviewed.length > 0 && score !== null && (
+        <ScoreCard score={score} summary={data.report?.summary ?? null} />
+      )}
+
+      {status === "ready" && strengths.length > 0 && (
+        <section className="card p-5 sm:p-6" aria-labelledby="strengths">
+          <h2 id="strengths" className="h2">
+            What you did well
+          </h2>
+          <ul className="mt-4 space-y-3.5">
+            {strengths.map((item, i) => (
+              <li key={`${i}-${item.text}`} className="flex gap-3.5">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ok-soft text-ok">
+                  <svg viewBox="0 0 20 20" className="size-3.5" aria-hidden>
+                    <path
+                      d="M4 10.5l4 4 8-9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span className="text-[0.9375rem] leading-relaxed">
+                  {item.text}
+                  {item.answerLabel && (
+                    <span className="ml-1.5 text-[0.8125rem] text-ink-faint">
+                      ({item.answerLabel})
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {status === "ready" && fixes.length > 0 && (
         <section className="card p-5 sm:p-6" aria-labelledby="fixes">
           <h2 id="fixes" className="h2">
-            Top {fixes.length === 1 ? "thing" : `${fixes.length} things`} to work on
+            Next steps
           </h2>
+          <p className="mt-1 text-[0.875rem] text-ink-soft">
+            {fixes.length === 1 ? "One thing" : `${fixes.length} things`} to try next time to raise
+            your score.
+          </p>
           <ol className="mt-4 space-y-3.5">
             {fixes.map((fix, i) => (
               <li key={`${i}-${fix.text}`} className="flex gap-3.5">
@@ -284,7 +328,7 @@ function AnswerCard({
           <span className="mt-1 block text-[0.9375rem] font-[520]">{turn.question}</span>
         </span>
         <span className="mt-0.5 flex shrink-0 items-center gap-2">
-          {anyFlag(feedback) && <span className="pill bg-flag-soft text-flag">Flagged</span>}
+          {anyFlag(feedback) && <span className="pill bg-accent-soft text-accent-ink">Tip</span>}
           <span className="text-[0.8125rem] text-ink-faint">{open ? "Hide" : "Show"}</span>
         </span>
       </button>
@@ -323,7 +367,7 @@ function AnswerCard({
               name="Rambling"
               value={feedback.rambling ? "Yes" : "No"}
               flagged={feedback.rambling}
-              detail={feedback.rambling ? "repetitive or unfocused" : null}
+              detail={feedback.rambling ? "could be more focused" : null}
             />
             <MeasureTile
               name="Time to start"
@@ -339,7 +383,7 @@ function AnswerCard({
 
           {feedback.rambling && feedback.ramblingQuote && (
             <p className="mt-4 rounded-lg bg-flag-soft px-3.5 py-3 text-[0.875rem] leading-relaxed text-flag">
-              Where it rambles: &ldquo;{feedback.ramblingQuote}&rdquo;
+              Where to tighten up: &ldquo;{feedback.ramblingQuote}&rdquo;
             </p>
           )}
 
@@ -396,6 +440,64 @@ function AnswerCard({
       )}
     </section>
   );
+}
+
+function ScoreCard({ score, summary }: { score: number; summary: string | null }) {
+  return (
+    <section className="card p-5 sm:p-6" aria-labelledby="score">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+        <ScoreRing score={score} />
+        <div className="min-w-0">
+          <h2 id="score" className="text-[0.8125rem] font-semibold tracking-wide text-ink-faint uppercase">
+            Your score
+          </h2>
+          <p className="mt-1 text-[1.375rem] leading-tight font-[620] tracking-[-0.015em]">
+            {scoreHeadline(score)}
+          </p>
+          {summary && (
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{summary}</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ScoreRing({ score }: { score: number }) {
+  const r = 42;
+  const circumference = 2 * Math.PI * r;
+  return (
+    <div className="relative size-28 shrink-0" role="img" aria-label={`${score} out of 10`}>
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-raised" />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          strokeWidth="9"
+          strokeLinecap="round"
+          className="stroke-accent"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - score / 10)}
+        />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center" aria-hidden>
+        <span className="flex items-baseline">
+          <span className="text-[2.25rem] leading-none font-[650] tabular-nums">{score}</span>
+          <span className="ml-0.5 text-[0.9375rem] font-medium text-ink-faint">/10</span>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function scoreHeadline(score: number): string {
+  if (score >= 9) return "Outstanding work";
+  if (score >= 7) return "Great job";
+  if (score >= 5) return "Good effort";
+  if (score >= 3) return "Nice start";
+  return "Every rep counts";
 }
 
 function RatingBox({

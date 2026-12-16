@@ -50,10 +50,20 @@ export function migrate(): Promise<void> {
   return migrating;
 }
 
-function isMissingTable(e: unknown): boolean {
+/**
+ * A missing table, or a missing column after an update added one to
+ * db/schema.sql. Every schema statement is idempotent, so running them all
+ * again brings an older database up to date.
+ */
+function isMissingSchema(e: unknown): boolean {
   const code = (e as { code?: string } | null)?.code;
   const message = String((e as Error | null)?.message ?? "");
-  return code === "42P01" || /relation .* does not exist/i.test(message);
+  return (
+    code === "42P01" ||
+    code === "42703" ||
+    /relation .* does not exist/i.test(message) ||
+    /column .* does not exist/i.test(message)
+  );
 }
 
 /**
@@ -67,7 +77,7 @@ export async function withDb(
   try {
     return await build(sql());
   } catch (e) {
-    if (!isMissingTable(e)) throw e;
+    if (!isMissingSchema(e)) throw e;
     await migrate();
     return await build(sql());
   }

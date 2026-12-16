@@ -59,6 +59,10 @@ export type ReportRow = {
   promptVersion: string | null;
   model: string | null;
   fixes: { text: string; answerLabel: string | null }[];
+  /** Out of 10. Null on reports written before scoring existed. */
+  score: number | null;
+  summary: string | null;
+  strengths: { text: string; answerLabel: string | null }[];
   error: string | null;
   attempts: number;
   readyAt: string | null;

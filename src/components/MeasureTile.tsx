@@ -20,7 +20,7 @@ export function MeasureTile({
       <p
         className={`mt-1.5 text-[0.75rem] font-medium ${flagged ? "text-flag" : "text-ok"}`}
       >
-        {flagged ? `Flagged${detail ? `: ${detail}` : ""}` : (detail ?? "OK")}
+        {flagged ? `Room to improve${detail ? `: ${detail}` : ""}` : (detail ?? "Good")}
       </p>
     </div>
   );

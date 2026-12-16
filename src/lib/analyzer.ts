@@ -38,7 +38,22 @@ export type AnalyzedAnswer = {
 
 export type Fix = { text: string; answerLabel: string | null };
 
-export type Analysis = { answers: AnalyzedAnswer[]; fixes: Fix[] };
+export type Analysis = {
+  answers: AnalyzedAnswer[];
+  fixes: Fix[];
+  /** Overall score out of 10. */
+  score: number;
+  /** Two encouraging sentences: what went well, then what would raise the score. */
+  summary: string;
+  strengths: Fix[];
+};
+
+/** Keeps a model's score a whole number from 1 to 10, whatever it returned. */
+export function clampScore(n: unknown): number {
+  const v = Math.round(Number(n));
+  if (!Number.isFinite(v)) return 6;
+  return Math.min(10, Math.max(1, v));
+}
 
 const SCHEMA = {
   type: "object",
@@ -70,8 +85,22 @@ const SCHEMA = {
         additionalProperties: false,
       },
     },
+    strengths: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          text: { type: "string" },
+          answer_number: { type: "integer" },
+        },
+        required: ["text", "answer_number"],
+        additionalProperties: false,
+      },
+    },
+    score: { type: "integer" },
+    summary: { type: "string" },
   },
-  required: ["answers", "fixes"],
+  required: ["answers", "fixes", "strengths", "score", "summary"],
   additionalProperties: false,
 } as const;
 
@@ -130,6 +159,7 @@ export async function analyze(args: {
     .join("\n\n");
 
   const fixCount = args.requireThreeFixes ? 3 : Math.min(3, args.turns.length);
+  const strengthCount = Math.min(3, Math.max(2, args.turns.length));
 
   const result = await chatJson<{
     answers: {
@@ -140,38 +170,61 @@ export async function analyze(args: {
       rambling_quote: string;
     }[];
     fixes: { text: string; answer_number: number }[];
+    strengths: { text: string; answer_number: number }[];
+    score: number;
+    summary: string;
   }>({
     step: "report",
     interviewId: args.interviewId,
     system:
-      "You are an interview coach reviewing a transcript of a behavioral practice interview. " +
-      "You are specific, plain-spoken and never flattering. You judge only what is in the " +
-      "transcript and never invent facts about the candidate. You never comment on accent, " +
-      "voice, tone or delivery, because the transcript cannot show those. Write in American " +
-      "English, using American spelling.",
+      "You are a supportive, encouraging interview coach reviewing a transcript of a " +
+      "behavioral practice interview. Your goal is to help the candidate improve while keeping " +
+      "them motivated to keep practicing. Be warm and specific. Lead with what they did well, " +
+      "and frame every suggestion as an opportunity (\"Next time, try...\") rather than a " +
+      "failure. Never be harsh, sarcastic or discouraging. Stay honest: every compliment must " +
+      "point to something actually in the transcript, and you never invent facts about the " +
+      "candidate. You never comment on accent, voice, tone or delivery, because the transcript " +
+      "cannot show those. Speak to the candidate as \"you\". Write in American English, using " +
+      "American spelling.",
     user:
       (args.targetRole ? `Target role: ${args.targetRole}\n\n` : "") +
       `Answers to review. Each heading starts with its number in square brackets:\n\n${body}\n\n` +
       `Return exactly one entry for every answer above, in the same order. Set answer_number to ` +
       `the number in square brackets for that answer. Each entry has:\n` +
-      `- note: one or two sentences on how well it answered the question asked. Name what was ` +
-      `there and what was missing. Do not mention filler words, timing or length here, because ` +
-      `those are reported separately as numbers.\n` +
+      `- note: two sentences on how well it answered the question asked. First name something ` +
+      `specific the answer did well. Then give one suggestion, starting with "Next time, try". ` +
+      `Do not mention filler words, timing or length here, because those are reported ` +
+      `separately as numbers.\n` +
       `- quote: a span of 4 to 14 words copied EXACTLY from that answer's verbatim text, chosen ` +
       `because it shows the point your note makes. Copy it character for character.\n` +
       `- rambling: true only if the answer repeats a point it has already made, or never reaches ` +
       `an outcome or result. Otherwise false.\n` +
       `- rambling_quote: if rambling is true, a short span copied exactly from the answer showing ` +
       `where it circles or trails off. If false, an empty string.\n\n` +
-      `Then return exactly ${fixCount} fixes. Each one:\n` +
+      `Then return exactly ${strengthCount} strengths. Each one:\n` +
+      `- is a specific thing the candidate did well, in one sentence, citing the evidence, in ` +
+      `the style of "You gave a concrete number - in Answer 2 you cut load time by 40%."\n` +
+      `- sets answer_number to the bracketed number of the single answer it comes from\n` +
+      `- is different from the other strengths. Rank them with the strongest first.\n\n` +
+      `Then return exactly ${fixCount} fixes, framed as next steps. Each one:\n` +
       `- is a concrete change the candidate can make next time, not a restatement of a problem\n` +
       `- sets answer_number to the bracketed number of the single answer it comes from\n` +
-      `- is one sentence that starts with an imperative verb and cites the evidence, in the style ` +
-      `of "Get to the result sooner - in Answer 2 the outcome came after two minutes."\n` +
-      `- is different from the other fixes. Rank them with the most valuable first.`,
+      `- is one encouraging sentence that starts with an action verb and cites the evidence, in ` +
+      `the style of "Try leading with the result - in Answer 2 the outcome came near the end."\n` +
+      `- is different from the other fixes. Rank them with the most valuable first.\n\n` +
+      `Then give score: one whole number from 1 to 10 for the interview overall. Be ` +
+      `encouraging, and when torn between two scores choose the higher one. Use this guide:\n` +
+      `- 9-10: polished answers with a clear situation, specific actions and a result\n` +
+      `- 7-8: solid answers that address the question with real examples, even if some detail ` +
+      `or results are missing\n` +
+      `- 5-6: relevant answers that are thin, vague or missing outcomes\n` +
+      `- 3-4: answers that mostly don't address the questions\n` +
+      `- 1-2: essentially no real answers\n\n` +
+      `Finally, summary: two warm sentences spoken to the candidate. The first says what went ` +
+      `well overall. The second names the one thing that would most raise the score.`,
     schemaName: "interview_report",
     schema: SCHEMA as unknown as Record<string, unknown>,
-    maxOutputTokens: 2200,
+    maxOutputTokens: 3000,
   });
 
   const returned = result.answers ?? [];
@@ -231,7 +284,21 @@ export async function analyze(args: {
   for (const f of result.fixes ?? []) pushFix(f.text, labelFor(f.answer_number));
   for (const f of derivedFixes(answers)) pushFix(f.text, f.answerLabel);
 
-  return { answers, fixes };
+  const strengths: Fix[] = [];
+  for (const s of result.strengths ?? []) {
+    const t = s.text?.trim();
+    if (!t || strengths.length >= strengthCount) continue;
+    if (strengths.some((x) => normalize(x.text) === normalize(t))) continue;
+    strengths.push({ text: t, answerLabel: labelFor(s.answer_number) });
+  }
+
+  return {
+    answers,
+    fixes,
+    strengths,
+    score: clampScore(result.score),
+    summary: result.summary?.trim() ?? "",
+  };
 }
 
 /**
@@ -247,7 +314,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
     .sort((a, b) => (b.fillerPerMin ?? 0) - (a.fillerPerMin ?? 0))[0];
   if (worstFiller) {
     out.push({
-      text: `Cut filler words - ${worstFiller.label} had ${worstFiller.fillerCount} of them, about ${worstFiller.fillerPerMin?.toFixed(0)} a minute.`,
+      text: `Try trimming filler words - ${worstFiller.label} had ${worstFiller.fillerCount}, about ${worstFiller.fillerPerMin?.toFixed(0)} a minute. A short pause works just as well.`,
       answerLabel: worstFiller.label,
     });
   }
@@ -257,7 +324,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
     .sort((a, b) => (b.answerLengthMs ?? 0) - (a.answerLengthMs ?? 0))[0];
   if (tooLong) {
     out.push({
-      text: `Get to the result sooner - ${tooLong.label} ran ${formatClock(tooLong.answerLengthMs ?? 0)}, past the two-minute mark.`,
+      text: `Try getting to the result a little sooner - ${tooLong.label} ran ${formatClock(tooLong.answerLengthMs ?? 0)}, and under two minutes tends to land best.`,
       answerLabel: tooLong.label,
     });
   }
@@ -267,7 +334,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
     .sort((a, b) => (a.answerLengthMs ?? 0) - (b.answerLengthMs ?? 0))[0];
   if (tooShort) {
     out.push({
-      text: `Give more detail - ${tooShort.label} ran only ${formatClock(tooShort.answerLengthMs ?? 0)}, which leaves the interviewer guessing.`,
+      text: `Try adding a bit more detail - ${tooShort.label} ran ${formatClock(tooShort.answerLengthMs ?? 0)}, and there's room to walk through what you did and how it turned out.`,
       answerLabel: tooShort.label,
     });
   }
@@ -275,7 +342,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
   const rambler = answers.find((a) => a.rambling);
   if (rambler) {
     out.push({
-      text: `Finish on the outcome - ${rambler.label} circles back on itself instead of landing on a result.`,
+      text: `Try finishing on the outcome - ${rambler.label} had a good start and would be even stronger ending on the result.`,
       answerLabel: rambler.label,
     });
   }
@@ -285,7 +352,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
     .sort((a, b) => (b.timeToStartMs ?? 0) - (a.timeToStartMs ?? 0))[0];
   if (slowStart) {
     out.push({
-      text: `Open with one line of context instead of pausing - ${slowStart.label} took ${((slowStart.timeToStartMs ?? 0) / 1000).toFixed(0)} seconds to begin.`,
+      text: `Try opening with one line of context while you gather your thoughts - ${slowStart.label} took ${((slowStart.timeToStartMs ?? 0) / 1000).toFixed(0)} seconds to begin.`,
       answerLabel: slowStart.label,
     });
   }
@@ -293,7 +360,7 @@ export function derivedFixes(answers: AnalyzedAnswer[]): Fix[] {
   const noQuote = answers.find((a) => !a.quote);
   if (noQuote) {
     out.push({
-      text: `Speak a little closer to the microphone - ${noQuote.label} came through too thin to quote back.`,
+      text: `Try speaking a little closer to the microphone - ${noQuote.label} came through quietly.`,
       answerLabel: noQuote.label,
     });
   }
