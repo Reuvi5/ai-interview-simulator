@@ -38,7 +38,7 @@ export default async function TeamPage() {
           <div>
             <h1 className="h1">Team view</h1>
             <p className="mt-1.5 text-ink-soft">
-              All users, all interviews, including failed ones and ones a user deleted.
+              Every interview from every user, including failed and deleted ones.
             </p>
           </div>
           <a href="/api/team/export" download className="btn btn-secondary">
@@ -61,7 +61,7 @@ export default async function TeamPage() {
         {summary.inProgress > 0 && (
           <p className="mb-5 text-[0.875rem] text-ink-faint">
             {summary.inProgress} interview{summary.inProgress === 1 ? " is" : "s are"} still in
-            progress. Interviews left open for 45 minutes are recorded as ended early.
+            progress. Interviews left inactive for 45 minutes are marked as ended early.
           </p>
         )}
 
@@ -71,7 +71,7 @@ export default async function TeamPage() {
           <div className="card p-8 text-center">
             <p className="h2">No interviews yet</p>
             <p className="mt-2 text-[0.9375rem] text-ink-soft">
-              Once anyone runs an interview it appears here.
+              Interviews will show up here once people start using the app.
             </p>
           </div>
         ) : (
@@ -133,8 +133,8 @@ export default async function TeamPage() {
         )}
 
         <p className="mt-3.5 text-[0.8125rem] text-ink-faint">
-          Opening an interview shows its transcript, audio, report, rating and AI call logs. AI
-          costs are estimates computed from token and audio usage at list prices.
+          Open an interview to see its transcript, audio, report, rating, and AI request log. AI
+          costs are estimated from token and audio usage at list prices.
         </p>
       </main>
     </>

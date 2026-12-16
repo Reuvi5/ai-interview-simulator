@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { acceptNotice, endSession } from "../actions";
 import { currentUser } from "@/lib/auth";
 import { BrandLock } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata = { title: "Before you start" };
 
@@ -14,8 +15,9 @@ export default async function ConsentPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5 py-10 sm:px-6">
-      <div className="mb-7">
+      <div className="mb-7 flex items-center justify-between">
         <BrandLock />
+        <ThemeToggle />
       </div>
 
       <div className="card p-6 sm:p-8">
@@ -28,36 +30,31 @@ export default async function ConsentPage() {
           <li className="flex gap-3">
             <Dot />
             <span>
-              <strong className="font-semibold">
-                Your voice and transcript are recorded and saved.
-              </strong>{" "}
-              Every answer you speak is stored as an audio file and as text, so you can replay it
-              later and so the report can quote you.
+              <strong className="font-semibold">Your answers are recorded.</strong> We save the
+              audio and a transcript of each answer so you can play it back later and so your
+              report can quote you.
             </span>
           </li>
           <li className="flex gap-3">
             <Dot />
             <span>
-              <strong className="font-semibold">
-                The team and the instructor can read and hear them
-              </strong>{" "}
-              to improve the product. That includes your audio, your transcript and your report.
+              <strong className="font-semibold">The project team and instructor can see them.</strong>{" "}
+              They can listen to your audio and read your transcripts and reports, which they use to
+              improve the app.
             </span>
           </li>
           <li className="flex gap-3">
             <Dot />
             <span>
-              <strong className="font-semibold">
-                Deleting an interview removes it from your History, but the team keeps its copy.
-              </strong>{" "}
-              Delete hides an interview from you. It does not erase it.
+              <strong className="font-semibold">Deleting only hides an interview from you.</strong>{" "}
+              It disappears from your History, but the team still has a copy.
             </span>
           </li>
         </ul>
 
         <p className="mt-6 rounded-lg bg-raised px-4 py-3.5 text-[0.875rem] leading-relaxed text-ink-soft">
-          Practise with examples you would be willing to say in a real interview. Because delete
-          does not erase anything, do not record anything you would want removed later.
+          Since deleted interviews aren&rsquo;t erased, only share stories you&rsquo;d be
+          comfortable telling in a real interview.
         </p>
 
         <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -75,7 +72,7 @@ export default async function ConsentPage() {
       </div>
 
       <p className="mt-5 text-center text-sm text-ink-faint">
-        You cannot reach the rest of the product until you accept this notice. The{" "}
+        You need to accept this before you can start. See the{" "}
         <Link href="/privacy" className="underline underline-offset-4">
           privacy page
         </Link>{" "}
@@ -83,7 +80,7 @@ export default async function ConsentPage() {
         <Link href="/terms" className="underline underline-offset-4">
           terms
         </Link>{" "}
-        set out the detail.
+        for details.
       </p>
     </div>
   );

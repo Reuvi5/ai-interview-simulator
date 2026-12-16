@@ -7,7 +7,7 @@ import { getAudio } from "@/lib/storage";
  * P2: answer audio is never addressed directly by a browser. It is served
  * here, and only to the owner, the team and the instructor.
  *
- * Range requests are honoured because Safari will not play audio without them.
+ * Range requests are honored because Safari will not play audio without them.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ turnId: string }> }) {
   const { turnId } = await params;

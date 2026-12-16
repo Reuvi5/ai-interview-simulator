@@ -5,7 +5,7 @@ import { env } from "./env";
 import { chatCost, sttCost, ttsCost } from "./pricing";
 import { appDay } from "./time";
 
-export const PROMPT_VERSION = "v1.0.0";
+export const PROMPT_VERSION = "v1.1.0";
 
 let client: OpenAI | null = null;
 
@@ -244,7 +244,7 @@ export async function transcribeAnswer(args: {
 
 const VOICE_INSTRUCTIONS =
   "Speak as a calm, balanced, businesslike interviewer. Even pace, neutral warmth, " +
-  "no enthusiasm or judgement. Do not rush the end of sentences.";
+  "no enthusiasm or judgment. Do not rush the end of sentences.";
 
 /**
  * Speaks a question. Tries the configured model, then the fallback model. If

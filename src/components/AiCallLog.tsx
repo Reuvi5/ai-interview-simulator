@@ -20,7 +20,7 @@ export function AiCallLog({ calls }: { calls: AiCall[] }) {
     <section className="card p-5 sm:p-6" aria-labelledby="ai-log">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="ai-log" className="h2">
-          AI call log
+          AI request log
         </h2>
         <p className="text-[0.875rem] text-ink-soft">
           {calls.length} call{calls.length === 1 ? "" : "s"} &middot; {formatUsd(total)} estimated
@@ -29,7 +29,7 @@ export function AiCallLog({ calls }: { calls: AiCall[] }) {
       </div>
 
       {calls.length === 0 ? (
-        <p className="mt-3 text-[0.9375rem] text-ink-soft">No AI calls were recorded.</p>
+        <p className="mt-3 text-[0.9375rem] text-ink-soft">No AI requests recorded.</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {calls.map((call) => (

@@ -4,7 +4,7 @@
  * These are published list prices at the time of writing, in US dollars.
  * The spec presents AI cost as if it were an exact figure, but it can only
  * ever be an estimate computed from token and audio usage, so every cost in
- * this product is labelled as estimated.
+ * this product is labeled as estimated.
  */
 
 export type ChatPrice = { inputPerMTok: number; outputPerMTok: number };

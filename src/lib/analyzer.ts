@@ -144,10 +144,11 @@ export async function analyze(args: {
     step: "report",
     interviewId: args.interviewId,
     system:
-      "You are an interview coach reviewing a transcript of a behavioural practice interview. " +
+      "You are an interview coach reviewing a transcript of a behavioral practice interview. " +
       "You are specific, plain-spoken and never flattering. You judge only what is in the " +
       "transcript and never invent facts about the candidate. You never comment on accent, " +
-      "voice, tone or delivery, because the transcript cannot show those.",
+      "voice, tone or delivery, because the transcript cannot show those. Write in American " +
+      "English, using American spelling.",
     user:
       (args.targetRole ? `Target role: ${args.targetRole}\n\n` : "") +
       `Answers to review. Each heading starts with its number in square brackets:\n\n${body}\n\n` +

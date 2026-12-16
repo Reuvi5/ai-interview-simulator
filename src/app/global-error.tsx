@@ -17,10 +17,10 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
       >
         <div style={{ maxWidth: "26rem" }}>
           <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>
-            The app could not start
+            Something went wrong
           </h1>
           <p style={{ color: "#52575f", lineHeight: 1.6, margin: "0 0 1.25rem" }}>
-            Anything already recorded is saved. Reload to try again, or open your History.
+            Your interviews and recordings are saved. Reload the page to try again.
           </p>
           <button
             type="button"

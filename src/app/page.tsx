@@ -4,37 +4,38 @@ import { startGoogleSignIn } from "./actions";
 import { currentUser } from "@/lib/auth";
 import { configProblems } from "@/lib/env";
 import { BrandLock, BrandMark } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const AUTH_ERRORS: Record<string, string> = {
-  OAuthSignin: "Google sign-in could not be started. Please try again.",
-  OAuthCallback: "Google did not complete the sign-in. Please try again.",
-  OAuthAccountNotLinked: "That email is already signed in through a different method.",
-  AccessDenied: "Sign-in was cancelled, so nothing was shared.",
+  OAuthSignin: "Couldn't start Google sign-in. Please try again.",
+  OAuthCallback: "Google sign-in didn't finish. Please try again.",
+  OAuthAccountNotLinked: "That email is already linked to a different sign-in method.",
+  AccessDenied: "Sign-in was canceled.",
   Configuration:
-    "Sign-in is not configured correctly on this deployment. The site owner needs to check the Google credentials.",
+    "Sign-in isn't set up correctly on this site. The site owner needs to check the Google credentials.",
   Verification: "That sign-in link has expired. Please try again.",
 };
 
 const STEPS = [
   {
-    title: "Set it up",
-    body: "Name the role you are practising for if you have one, choose 3 or 5 questions, and check that your microphone is picked up.",
+    title: "Set up",
+    body: "Enter the job you're preparing for (optional), pick 3 or 5 questions, and test your microphone.",
   },
   {
-    title: "Talk it through",
-    body: "The interviewer asks a question out loud. You answer in your own time, pausing as long as you like, then press Done answering. It follows up on what you actually said.",
+    title: "Answer out loud",
+    body: "The interviewer reads each question aloud. Answer at your own pace and click Done answering when you're finished. Most questions get one or two follow-ups.",
   },
   {
-    title: "Read the report",
-    body: "You get the three things worth fixing first, then a note on each answer with a line quoted back to you and four measurements.",
+    title: "Review your feedback",
+    body: "See the top three things to work on, a note on each answer, and stats like filler words and answer length.",
   },
 ];
 
 const MEASURES = [
-  { name: "Filler words", body: "How often um, uh, like and similar crutches appear. Flagged above 5 a minute." },
-  { name: "Answer length", body: "From your first word to Done answering. Flagged under 30 seconds or over 2 minutes." },
-  { name: "Rambling", body: "Whether an answer repeats itself or never reaches a result, with the place quoted." },
-  { name: "Time to start", body: "How long you took to begin after the question ended. Flagged over 10 seconds." },
+  { name: "Filler words", body: "Counts words like um, uh, and like. Flagged above 5 per minute." },
+  { name: "Answer length", body: "Time from your first word until you click Done answering. Flagged under 30 seconds or over 2 minutes." },
+  { name: "Rambling", body: "Whether you repeat yourself or never get to the point. The report quotes where it happened." },
+  { name: "Time to start", body: "How long you waited before you started answering. Flagged over 10 seconds." },
 ];
 
 export default async function LandingPage({
@@ -47,37 +48,39 @@ export default async function LandingPage({
   if (user) redirect(user.noticeAccepted ? "/new" : "/consent");
 
   const { error } = await searchParams;
-  const errorMessage = error ? (AUTH_ERRORS[error] ?? "Sign-in did not complete. Please try again.") : null;
+  const errorMessage = error ? (AUTH_ERRORS[error] ?? "Sign-in didn't finish. Please try again.") : null;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-6">
       <header className="flex items-center justify-between py-5">
         <BrandLock />
-        <Link href="/docs" className="text-sm text-ink-soft underline-offset-4 hover:underline">
-          How it works
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/docs" className="text-sm text-ink-soft underline-offset-4 hover:underline">
+            How it works
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="flex-1">
         <section className="grid items-start gap-10 py-8 sm:py-14 lg:grid-cols-[1.05fr_minmax(20rem,0.95fr)] lg:gap-14">
           <div>
-            <p className="pill mb-5 bg-raised text-ink-soft">Behavioural interview practice</p>
+            <p className="pill mb-5 bg-raised text-ink-soft">Behavioral interview practice</p>
             <h1 className="text-[clamp(2rem,1.3rem+3vw,3rem)] leading-[1.06] font-[650] tracking-[-0.03em]">
-              Practise the interview out loud, then find out how you came across.
+              Practice answering interview questions out loud.
             </h1>
             <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft">
-              A voice interview with one interviewer that listens to a whole answer, waits while
-              you think, and asks a real follow-up about something you said. Afterwards you get a
-              written report: what each answer was missing, four measurements, and the three
-              things worth fixing first.
+              An AI interviewer asks you behavioral questions by voice and follows up on what you
+              say. When you&rsquo;re done, you get feedback on each answer, along with your
+              recording and transcript.
             </p>
 
             <ul className="mt-7 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-ink-soft sm:grid-cols-2">
               {[
-                "Pausing never ends your turn",
-                "Follow-ups quote what you said",
-                "No scores while you are talking",
-                "Every interview is saved to re-read",
+                "Questions are read out loud",
+                "Follow-ups based on your answers",
+                "Take as long as you need to think",
+                "Past interviews saved in History",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <svg viewBox="0 0 20 20" className="mt-[3px] size-4 shrink-0 text-ok" aria-hidden>
@@ -100,8 +103,8 @@ export default async function LandingPage({
             <div className="flex items-center gap-3">
               <BrandMark size={34} />
               <div>
-                <h2 className="h2">Before you start</h2>
-                <p className="text-sm text-ink-soft">Sign in to run an interview.</p>
+                <h2 className="h2">Get started</h2>
+                <p className="text-sm text-ink-soft">Sign in to start an interview.</p>
               </div>
             </div>
 
@@ -116,10 +119,9 @@ export default async function LandingPage({
 
             {problems.length > 0 ? (
               <div className="mt-6 rounded-lg border border-line bg-flag-soft p-4">
-                <p className="font-semibold text-flag">This deployment is not finished</p>
+                <p className="font-semibold text-flag">This site isn&rsquo;t set up yet</p>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-soft">
-                  Sign-in is switched off until these are set in the hosting
-                  project&rsquo;s environment variables:
+                  Sign-in is disabled until these environment variables are set:
                 </p>
                 <ul className="mt-2 space-y-1 font-mono text-[0.75rem] text-flag">
                   {problems.map((p) => (
@@ -155,15 +157,15 @@ export default async function LandingPage({
 
             {problems.length === 0 && (
               <p className="mt-3.5 text-center text-[0.8125rem] text-ink-faint">
-                No password. No invitation needed.
+                Works with any Google account.
               </p>
             )}
 
             <div className="mt-6 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-soft">
-              <p className="mb-1.5 font-semibold text-ink">Before you sign in, know this</p>
-              Your voice and transcript are recorded and saved, and the team and the instructor
-              running this project can read and hear them. You will be shown the full notice and
-              asked to accept it on your first visit.
+              <p className="mb-1.5 font-semibold text-ink">Your answers are recorded</p>
+              We save the audio and transcript of every answer, and the project team and
+              instructor can access them. You&rsquo;ll see the full details before your first
+              interview.
             </div>
           </div>
         </section>
@@ -188,8 +190,7 @@ export default async function LandingPage({
             What the report measures
           </h2>
           <p className="mb-8 max-w-2xl text-ink-soft">
-            Four measurements per answer, each with the threshold that gets it flagged. Nothing is
-            scored while you are still talking.
+            Every answer gets four stats. Anything outside the normal range is flagged.
           </p>
           <dl className="grid gap-5 sm:grid-cols-2">
             {MEASURES.map((m) => (
@@ -203,7 +204,7 @@ export default async function LandingPage({
       </main>
 
       <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-7 text-sm text-ink-faint">
-        <span>Practice tool. It does not replace a real interviewer.</span>
+        <span>For practice only. Not a substitute for a real interview.</span>
         <span className="flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/docs" className="underline-offset-4 hover:underline">
             Documentation

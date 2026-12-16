@@ -3,6 +3,7 @@ import { endSession } from "@/app/actions";
 import type { SessionUser } from "@/lib/auth";
 import { isStaff, roleLabel } from "@/lib/roles";
 import { BrandLock } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Props = { user: SessionUser; active?: "new" | "history" | "team" };
 
@@ -60,6 +61,7 @@ export function AppHeader({ user, active }: Props) {
           <span className="hidden max-w-[11rem] truncate text-sm text-ink-soft sm:inline">
             {user.name}
           </span>
+          <ThemeToggle />
           <form action={endSession}>
             <button type="submit" className="btn btn-ghost px-2.5 py-1.5 text-sm">
               Sign out

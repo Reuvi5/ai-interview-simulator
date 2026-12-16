@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             Deleting an interview removes it from your History and nothing more.
           </strong>{" "}
           The team and the instructor keep their copy, including the audio, marked as deleted by
-          you. The button is labelled as removal from your history rather than deletion, because
+          you. The button is labeled as removal from your history rather than deletion, because
           that is what it does.
         </p>
         <p>
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="What to practise with">
+      <Section title="What to practice with">
         <p>
           Use examples you would be willing to say out loud in a real interview. Do not include
           anyone&rsquo;s personal details, confidential work information, health information, or

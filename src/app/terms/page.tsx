@@ -14,7 +14,7 @@ export default function TermsPage() {
     >
       <Section title="What this is">
         <p>
-          A tool for rehearsing behavioural interview questions out loud and getting written
+          A tool for rehearsing behavioral interview questions out loud and getting written
           feedback afterwards. It is practice. It does not replace a real interviewer, it does not
           assess your ability, and nothing it tells you is a prediction of how a real interview will
           go. No feedback it produces should be relied on for any decision that matters.
@@ -49,7 +49,7 @@ export default function TermsPage() {
         <p>
           The service is provided as it is, with no guarantee that it works, stays available, or
           keeps your data. It depends on third-party services that can fail. Reports are generated
-          by an AI model and can be wrong: transcripts may mishear you, and counts and judgements
+          by an AI model and can be wrong: transcripts may mishear you, and counts and judgments
           may be inaccurate. Treat every number as approximate.
         </p>
         <p>

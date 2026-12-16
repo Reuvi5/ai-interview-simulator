@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the .dark class on <html>, set by the theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* --------------------------------------------------------------------------
-   Design tokens. One accent, one warning, a neutral ramp, and a dark variant
-   driven by the viewer's own system setting.
+   Design tokens. One accent, one warning, a neutral ramp. Light is the
+   default; the .dark class on <html> switches to the dark palette.
    -------------------------------------------------------------------------- */
 
 @theme {
@@ -31,25 +34,28 @@
   --radius-card: 14px;
 }
 
-@media (prefers-color-scheme: dark) {
-  @theme {
-    --color-page: #101114;
-    --color-surface: #181a1f;
-    --color-raised: #20232a;
-    --color-line: #2b2f37;
-    --color-line-strong: #3d434e;
-    --color-ink: #f2f3f5;
-    --color-ink-soft: #b2b8c2;
-    --color-ink-faint: #828995;
-    --color-accent: #7f9cff;
-    --color-accent-soft: #1c2440;
-    --color-accent-ink: #c3d0ff;
-    --color-flag: #f0a070;
-    --color-flag-soft: #33210f;
-    --color-ok: #6ad19d;
-    --color-ok-soft: #122a1f;
-    --color-live: #ff7a70;
-  }
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-page: #101114;
+  --color-surface: #181a1f;
+  --color-raised: #20232a;
+  --color-line: #2b2f37;
+  --color-line-strong: #3d434e;
+  --color-ink: #f2f3f5;
+  --color-ink-soft: #b2b8c2;
+  --color-ink-faint: #828995;
+  --color-accent: #7f9cff;
+  --color-accent-soft: #1c2440;
+  --color-accent-ink: #c3d0ff;
+  --color-flag: #f0a070;
+  --color-flag-soft: #33210f;
+  --color-ok: #6ad19d;
+  --color-ok-soft: #122a1f;
+  --color-live: #ff7a70;
 }
 
 html {
@@ -135,10 +141,8 @@ body {
     color: #fff;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .btn-primary {
-      color: #0e1016;
-    }
+  .dark .btn-primary {
+    color: #0e1016;
   }
 
   .btn-primary:hover:not(:disabled) {

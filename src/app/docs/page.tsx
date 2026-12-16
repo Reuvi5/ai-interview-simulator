@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { BrandLock } from "@/components/Brand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { currentUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 
-export const metadata = { title: "Documentation" };
+export const metadata = { title: "How it works" };
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
-  { id: "what", label: "What this is" },
+  { id: "what", label: "Overview" },
   { id: "run", label: "Running an interview" },
   { id: "report", label: "Reading the report" },
-  { id: "measures", label: "The four measures" },
+  { id: "measures", label: "The four stats" },
   { id: "history", label: "History and deleting" },
-  { id: "recording", label: "What is recorded" },
+  { id: "recording", label: "What gets saved" },
   { id: "limits", label: "Limits and browsers" },
-  { id: "trouble", label: "If something goes wrong" },
+  { id: "trouble", label: "Troubleshooting" },
   { id: "staff", label: "Team and instructor accounts" },
 ];
 
@@ -27,9 +28,12 @@ export default async function DocsPage() {
         <Link href={user ? "/new" : "/"}>
           <BrandLock />
         </Link>
-        <Link href={user ? "/new" : "/"} className="btn btn-secondary">
-          {user ? "New interview" : "Sign in"}
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link href={user ? "/new" : "/"} className="btn btn-secondary">
+            {user ? "New interview" : "Sign in"}
+          </Link>
+        </div>
       </header>
 
       <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
@@ -53,150 +57,141 @@ export default async function DocsPage() {
 
         <main className="space-y-10">
           <section id="what">
-            <h1 className="h1">Documentation</h1>
+            <h1 className="h1">How it works</h1>
             <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-soft">
-              This is a practice tool for behavioural interviews. You answer questions out loud, an
-              interviewer follows up on what you actually said, and afterwards you get a written
-              report on how you came across. It is practice: it does not replace a real interviewer
-              and it does not score you against other people.
+              Interview Simulator lets you practice behavioral interviews out loud. An AI
+              interviewer asks you questions, follows up on your answers, and gives you a report at
+              the end with feedback on each answer.
             </p>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
-              It is built for students and new graduates preparing for internship or first-job
-              interviews, and for anyone changing roles who wants to rehearse behavioural questions.
-              A behavioural question asks about something that actually happened: a disagreement, a
-              project, a mistake. There are no technical or role-skill questions.
+              It&rsquo;s mainly for students and recent grads getting ready for internship or
+              entry-level interviews, but anyone can use it. Behavioral questions ask about things
+              you&rsquo;ve actually done, like working on a team, handling a disagreement, or
+              fixing a mistake. There are no technical questions.
             </p>
           </section>
 
           <Section id="run" title="Running an interview">
-            <Step n={1} title="Sign in with Google">
-              There is no password and no invitation. On your first visit you must read and accept
-              the recording notice before you can go any further.
+            <Step n={1} title="Sign in">
+              Sign in with your Google account. The first time, you&rsquo;ll be asked to accept a
+              notice about how your recordings are used.
             </Step>
-            <Step n={2} title="Set it up">
-              Type a target role if you have one, such as &ldquo;Software intern&rdquo;, and the
-              questions will be written for it. Leave it blank for general questions. Choose Short
-              (3 questions) or Standard (5 questions). Then run the microphone check: the bars have
-              to move before Start interview turns on.
+            <Step n={2} title="Set up">
+              Optionally enter the job you&rsquo;re preparing for, like &ldquo;Software
+              intern,&rdquo; and the questions will be tailored to it. Pick Short (3 questions) or
+              Standard (5 questions), then test your microphone. You can start once it picks up
+              your voice.
             </Step>
             <Step n={3} title="Answer out loud">
-              Press to hear the first question. The interviewer reads it aloud and shows it in
-              writing, then starts listening. Take as long as you like to think &mdash; pausing
-              never ends your turn. Only{" "}
-              <strong className="font-semibold text-ink">Done answering</strong> does. You can see
-              a live transcript while you talk, and hide it if it distracts you. No scores are shown
-              during the interview.
+              The interviewer reads each question aloud and shows it on screen, then starts
+              recording. Take as long as you need. Pausing won&rsquo;t cut you off. Click{" "}
+              <strong className="font-semibold text-ink">Done answering</strong> when
+              you&rsquo;re finished. A live transcript shows what you&rsquo;re saying, and you can
+              hide it if it&rsquo;s distracting.
             </Step>
-            <Step n={4} title="Expect follow-ups">
-              After each main question the interviewer asks one or two follow-ups that refer to
-              something specific you said. So a Short interview is 3 main questions but usually 6 to
-              9 answers in total. The header shows which main question you are on.
+            <Step n={4} title="Answer follow-ups">
+              After each question, the interviewer usually asks one or two follow-ups about
+              something you mentioned. That means a Short interview is 3 questions but usually 6 to
+              9 answers in total.
             </Step>
             <Step n={5} title="Finish">
-              The interview ends when the questions run out, or whenever you press End interview. If
-              you end early you still get a report on the answers you finished.
+              The interview ends after the last question, or you can click End interview at any
+              time. If you end early, you still get a report on the answers you finished.
             </Step>
             <p className="mt-4 rounded-lg bg-raised px-4 py-3 text-[0.875rem] leading-relaxed text-ink-soft">
-              An answer can run up to three minutes. You are warned at two and a half minutes, and
-              the turn ends by itself at three.
+              Each answer can be up to 3 minutes long. You&rsquo;ll see a warning at 2:30, and
+              recording stops automatically at 3:00.
             </p>
           </Section>
 
           <Section id="report" title="Reading the report">
             <p>
-              The report opens with the three things most worth fixing, each one pointing at the
-              answer it came from. Below that, every answer gets its own card with:
+              The report starts with the top three things to work on. After that, each answer has
+              its own section with:
             </p>
             <ul className="mt-3 space-y-2">
               <Bullet>
-                <strong className="font-semibold">A note</strong> on how well that answer actually
-                answered the question &mdash; what was there, and what was missing.
+                <strong className="font-semibold">Feedback</strong> on what the answer did well and
+                what it was missing.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">A line quoted back to you</strong>, word for word,
-                showing the point the note is making.
+                <strong className="font-semibold">A quote</strong> from your answer that the
+                feedback refers to.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">Four measurements</strong>, each marked OK or
-                Flagged.
+                <strong className="font-semibold">Four stats</strong>, each marked OK or Flagged.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">Your recording and transcript</strong>, so you can
-                hear what the report is talking about.
+                <strong className="font-semibold">Your recording and transcript</strong>, so you
+                can listen back.
               </Bullet>
             </ul>
             <p className="mt-3">
-              Rate the report from 1 to 5 at the bottom, and add a comment if you want. That rating
-              is saved with the interview and is how the team knows whether the feedback is any use.
+              At the bottom, you can rate the report from 1 to 5 and leave a comment. This helps
+              the team improve the feedback.
             </p>
           </Section>
 
-          <Section id="measures" title="The four measures">
+          <Section id="measures" title="The four stats">
             <p>
-              Each measure is a plain count or a stopwatch, with one threshold that decides whether
-              it gets flagged. Nothing here is a grade.
+              Each stat is a simple count or time, flagged if it falls outside a set range.
+              They&rsquo;re not grades.
             </p>
             <dl className="mt-4 space-y-4">
               <Measure
                 name="Filler words"
-                definition='Counts "um", "uh", "like" used as filler, "you know", "I mean", "sort of", "kind of" and "basically".'
-                flag="More than 5 a minute."
-                note="Four of those words are only filler in some positions, so the report lists exactly which ones it counted and where. If you disagree with a call, you can see it rather than just the number. Speech-to-text also tends to tidy away um and uh, so treat the count as close rather than exact."
+                definition='Counts "um," "uh," "like" (when used as filler), "you know," "I mean," "sort of," "kind of," and "basically."'
+                flag="More than 5 per minute."
+                note="Some of these words are only filler depending on how they're used, so the report shows exactly which ones were counted. Speech-to-text sometimes leaves out um and uh, so the count may be a little low."
               />
               <Measure
                 name="Answer length"
-                definition="From your first word to the moment you press Done answering. Silence before you start is not counted."
-                flag="Under 30 seconds, or over 2 minutes."
+                definition="Time from your first word until you click Done answering. Silence before you start doesn't count."
+                flag="Under 30 seconds or over 2 minutes."
               />
               <Measure
                 name="Rambling"
-                definition="Whether an answer repeats a point it has already made, or never reaches a result."
-                flag="Judged from the transcript, and the place is quoted so you can check it."
+                definition="Whether the answer repeats itself or never gets to a result."
+                flag="Based on the transcript. The report quotes the part that rambles."
               />
               <Measure
                 name="Time to start"
-                definition="From the end of the question to your first word."
+                definition="Time from the end of the question to your first word."
                 flag="Over 10 seconds."
-                note="Thinking before you answer is fine and never cuts you off. This measure exists because a long silence reads as hesitation to an interviewer, not because thinking is wrong."
+                note="It's fine to take a moment to think, and you'll never be cut off. This is flagged because a long silence can come across as hesitation in a real interview."
               />
             </dl>
           </Section>
 
           <Section id="history" title="History and deleting">
             <p>
-              Every interview is saved, newest first, with its date, target role, length and status.
-              Open one to replay the audio of each answer, read the full transcript and re-read the
-              report. Nothing lives only in your browser, so you can sign out, come back on another
-              device and everything is still there.
+              All your interviews are saved in History with the date, role, length, and status.
+              Open one to see the report, listen to your answers, and read the transcript.
+              Everything is saved to your account, so you can sign in from any device.
             </p>
             <p className="mt-3">
-              <strong className="font-semibold">Delete needs care.</strong> Deleting an interview
-              removes it from your History and nothing more. The team and the instructor keep their
-              copy, including the audio, and it stays visible to them marked as deleted by you. The
-              confirmation says so before you commit. If you would not want something kept, do not
-              record it.
+              <strong className="font-semibold">Deleting doesn&rsquo;t erase anything.</strong> It
+              removes the interview from your History, but the team and instructor can still see
+              it, including the audio, marked as deleted. If you don&rsquo;t want something saved,
+              don&rsquo;t say it during an interview.
             </p>
           </Section>
 
-          <Section id="recording" title="What is recorded">
+          <Section id="recording" title="What gets saved">
             <ul className="space-y-2">
+              <Bullet>Audio and a transcript of each answer.</Bullet>
+              <Bullet>How long you took to start each answer and how long each answer was.</Bullet>
+              <Bullet>Your report, plus your rating and comment if you left one.</Bullet>
               <Bullet>
-                Your voice, as an audio file for each answer, and the text of what you said.
-              </Bullet>
-              <Bullet>
-                How long you took to start each answer and how long each answer ran.
-              </Bullet>
-              <Bullet>The report, your rating of it, and your comment.</Bullet>
-              <Bullet>
-                Every call this product makes to an AI service, with its cost and any error, so the
-                team can see what it spent and what went wrong.
+                A log of every request the app makes to the AI service, with its cost and any
+                errors.
               </Bullet>
             </ul>
             <p className="mt-3">
-              Your recordings and transcripts go to the AI services that transcribe and review them,
-              and to the team and the instructor running this project. Audio is never reachable by a
-              public link: it is served only after checking who is asking. You cannot reach anyone
-              else&rsquo;s interview, transcript or audio by any address.
+              Your recordings and transcripts are sent to the AI service for transcription and
+              feedback, and the project team and instructor can access them. Audio files
+              aren&rsquo;t publicly accessible, and no one else using the app can see your
+              interviews.
             </p>
           </Section>
 
@@ -204,87 +199,84 @@ export default async function DocsPage() {
             <ul className="space-y-2">
               <Bullet>
                 <strong className="font-semibold">
-                  {env.dailyCap} interviews per account per day.
+                  {env.dailyCap} interviews per day.
                 </strong>{" "}
-                The counter resets at midnight {env.timezone.replace("_", " ")}. An interview that
-                fails does not count against it. Team and instructor accounts have no limit.
+                The limit resets at midnight {env.timezone.replace("_", " ")}. Interviews that fail
+                don&rsquo;t count. Team and instructor accounts have no limit.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">Behavioural interviews only</strong>, in English,
-                with one interviewer.
+                <strong className="font-semibold">Behavioral questions only</strong>, in English.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">Tested on current Chrome, Edge and Safari</strong>,
-                on laptops, desktops and phones. Other browsers that can record audio, such as
-                Firefox, will run the interview but may not show the live transcript while you talk
-                &mdash; your answers are still transcribed afterwards for the report. A browser that
-                cannot record audio at all is told so on the Setup screen before you start.
+                <strong className="font-semibold">Works best in Chrome, Edge, and Safari</strong>{" "}
+                on computers and phones. Other browsers that can record audio, like Firefox, should
+                work, but might not show the live transcript. Your answers are still transcribed
+                for the report. If your browser can&rsquo;t record audio, you&rsquo;ll see a message
+                before you start.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold">No feedback during the interview</strong>, no
-                vocal-tone analysis, no avatar or video, and no second interviewer persona.
+                <strong className="font-semibold">Feedback only comes at the end.</strong> The app
+                doesn&rsquo;t analyze your tone of voice and doesn&rsquo;t use video.
               </Bullet>
             </ul>
           </Section>
 
-          <Section id="trouble" title="If something goes wrong">
+          <Section id="trouble" title="Troubleshooting">
             <dl className="space-y-3.5">
-              <Trouble q="The microphone check will not pass">
-                Click the padlock or microphone icon in the address bar and set Microphone to Allow
-                for this site, then reload. On a Mac also check System Settings, Privacy &amp;
-                Security, Microphone. The interview cannot start without a working microphone, and
-                the Setup screen walks you through whichever problem it found.
+              <Trouble q="The microphone test won't pass">
+                Click the lock or microphone icon in your browser&rsquo;s address bar, allow
+                microphone access for this site, and reload the page. On a Mac, also check System
+                Settings &gt; Privacy &amp; Security &gt; Microphone. The setup page will tell you
+                what&rsquo;s wrong and how to fix it.
               </Trouble>
-              <Trouble q="It says it did not catch any speech">
-                Nothing was moved on and nothing was saved for that answer. Check you are not muted,
-                move a little closer to the microphone, and give that answer again. The question is
-                unchanged and you can have it read out again.
+              <Trouble q={`It says "We didn't hear anything"`}>
+                Nothing was saved for that answer. Make sure you&rsquo;re not muted, move closer to
+                your mic, and answer again. You can replay the question if you need to.
               </Trouble>
-              <Trouble q="The interviewer is not speaking">
-                If the spoken voice fails, the app falls back to your browser&rsquo;s own voice, and
-                then to simply showing the question in writing with a button to start answering. The
-                interview still runs either way.
+              <Trouble q="I can't hear the interviewer">
+                If the interviewer&rsquo;s voice doesn&rsquo;t load, the app uses your
+                browser&rsquo;s built-in voice instead. If that doesn&rsquo;t work either, the
+                question is shown on screen with a button to start answering.
               </Trouble>
-              <Trouble q="An AI service failed">
-                Every AI step is retried once automatically. If it fails again you are told in plain
-                words, and the interview is saved as failed with everything that was captured. A
-                failed interview does not count against your daily limit.
+              <Trouble q="I got an error during the interview">
+                The app retries automatically once. If it still fails, you&rsquo;ll see an error
+                message and the interview is saved with everything up to that point. Failed
+                interviews don&rsquo;t count toward your daily limit.
               </Trouble>
-              <Trouble q="The report did not appear">
-                The report screen keeps you posted while it is written, and usually takes under a
-                minute. If it cannot be produced, your interview, transcript and audio are all still
-                saved and the screen offers a Retry button.
+              <Trouble q="My report didn't load">
+                Reports usually take less than a minute. If one fails, your recordings and
+                transcripts are still saved, and you can click Retry.
               </Trouble>
-              <Trouble q="I closed the tab mid-interview">
-                Every answer you had already finished is saved. Reopen the interview from History to
-                carry on where you left off. An interview left untouched for 45 minutes is recorded
-                as ended early.
+              <Trouble q="I closed the tab during an interview">
+                Your finished answers are saved. Open the interview from History to pick up where
+                you left off. Interviews left inactive for 45 minutes are marked as ended early.
               </Trouble>
             </dl>
           </Section>
 
           <Section id="staff" title="Team and instructor accounts">
             <p>
-              Team and instructor accounts get a Team view: every user&rsquo;s interviews, including
-              failed ones and ones a user deleted, with how many were started, completed, ended early
-              and failed, the average report rating and the estimated average AI cost per interview.
-              Opening any interview shows its transcript, audio, report, rating and the full log of
-              AI calls behind it, each with its step, prompt version, model, response time and cost.
+              Team and instructor accounts have a Team view that shows every user&rsquo;s
+              interviews, including failed and deleted ones. It shows totals for started,
+              completed, ended early, and failed interviews, plus the average report rating and
+              average AI cost per interview. Opening an interview shows its transcript, audio,
+              report, rating, and a log of every AI request, with the step, prompt version, model,
+              response time, and cost.
             </p>
             <p className="mt-3">
-              One button exports every interview, without audio, as a JSON file. The export includes
-              the prompt version and model of each call, which is what makes it possible to re-run
-              the analysis offline with a new prompt and compare the new report against the old one.
+              The Export button downloads all interviews (without audio) as a JSON file. Since it
+              includes the prompt version and model for each request, you can re-run the analysis
+              with a new prompt and compare the results.
             </p>
             <p className="mt-3">
-              Who counts as team or instructor is a list of email addresses in the
-              deployment&rsquo;s configuration. Changing it does not need a code change.
+              Team and instructor accounts are set by a list of email addresses in the site&rsquo;s
+              configuration, so they can be changed without touching the code.
             </p>
           </Section>
 
           <footer className="border-t border-line pt-6 pb-10 text-[0.875rem] text-ink-faint">
             <p>
-              Practice tool. It does not replace a real interviewer.{" "}
+              For practice only. Not a substitute for a real interview.{" "}
               <Link href={user ? "/new" : "/"} className="underline underline-offset-4">
                 {user ? "Start an interview" : "Sign in to start"}
               </Link>{" "}

@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+/**
+ * Runs before the page paints, so a saved dark preference is applied without a
+ * flash of the light theme. Light is the default. The key matches ThemeToggle.
+ */
+const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+
 export const metadata: Metadata = {
   title: {
     default: "Interview Simulator",
     template: "%s · Interview Simulator",
   },
   description:
-    "Practise a behavioural interview out loud with an interviewer that asks live follow-ups, then get a report on what to fix.",
+    "Practice behavioral interview questions out loud. The interviewer asks follow-ups based on your answers, and you get a report on each answer when you're done.",
   applicationName: "Interview Simulator",
   robots: { index: false, follow: false },
 };
@@ -15,15 +21,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#101114" },
-  ],
+  themeColor: "#fbfaf7",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

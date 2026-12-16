@@ -15,46 +15,46 @@ export const MIC_HELP: Record<MicProblem, { title: string; steps: string[] }> = 
   denied: {
     title: "Microphone access is blocked",
     steps: [
-      "Click the padlock or microphone icon in your browser's address bar.",
-      "Set Microphone to Allow for this site.",
-      "Reload this page and run the check again.",
-      "On a Mac, also check System Settings, Privacy & Security, Microphone and allow your browser.",
+      "Click the lock or microphone icon in your browser's address bar.",
+      "Allow microphone access for this site.",
+      "Reload the page and test again.",
+      "On a Mac, also check System Settings > Privacy & Security > Microphone and make sure your browser is allowed.",
     ],
   },
   missing: {
-    title: "No microphone was found",
+    title: "No microphone found",
     steps: [
-      "Plug in a microphone or headset, or switch to a device that has one built in.",
-      "If you are using Bluetooth earbuds, make sure they are connected.",
-      "Then run the check again.",
+      "Plug in a microphone or headset, or use a device with a built-in mic.",
+      "If you're using Bluetooth earbuds, make sure they're connected.",
+      "Then test again.",
     ],
   },
   inuse: {
-    title: "The microphone is being used by something else",
+    title: "Your microphone is being used by another app",
     steps: [
-      "Close any other call, recording or meeting app that may be holding the microphone.",
-      "Then run the check again.",
+      "Close any other apps that might be using it, like Zoom, Teams, or a recording app.",
+      "Then test again.",
     ],
   },
   insecure: {
-    title: "This page is not secure",
+    title: "This page isn't secure",
     steps: [
-      "A microphone only works on an https address.",
-      "Open this site over https and try again.",
+      "Browsers only allow microphone access on https pages.",
+      "Open this site using https and try again.",
     ],
   },
   unsupported: {
-    title: "This browser cannot record audio",
+    title: "This browser can't record audio",
     steps: [
-      "Use the current version of Chrome, Edge or Safari.",
-      "Then run the check again.",
+      "Use the latest version of Chrome, Edge, or Safari.",
+      "Then test again.",
     ],
   },
   error: {
-    title: "The microphone could not be opened",
+    title: "Couldn't access your microphone",
     steps: [
-      "Run the check again.",
-      "If it keeps failing, reload the page, or try another browser.",
+      "Try testing again.",
+      "If it keeps failing, reload the page or try a different browser.",
     ],
   },
 };

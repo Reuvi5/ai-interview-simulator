@@ -1,16 +1,16 @@
 import { chatJson } from "./ai";
 
 /**
- * The interviewer. One persona, balanced and businesslike (I1), behavioural
+ * The interviewer. One persona, balanced and businesslike (I1), behavioral
  * questions only (S1), English only.
  */
 
 const PERSONA =
-  "You are a single interviewer running a behavioural job interview. Your manner is " +
+  "You are a single interviewer running a behavioral job interview. Your manner is " +
   "balanced and businesslike: polite, neutral, never flattering and never harsh. You " +
   "never give feedback, scores or coaching during the interview. You ask one question " +
-  "at a time, in plain spoken English, in at most 35 words. You never ask technical or " +
-  "role-skill questions, only questions about past behaviour and experience.";
+  "at a time, in plain spoken American English, in at most 35 words. You never ask technical or " +
+  "role-skill questions, only questions about past behavior and experience.";
 
 export type QuestionPlan = { questions: string[] };
 
@@ -25,7 +25,7 @@ const PLAN_SCHEMA = {
 
 /**
  * Plans every main question before the interview starts, so the "Question 2 of 3"
- * counter means something and the interview cannot drift off behavioural ground.
+ * counter means something and the interview cannot drift off behavioral ground.
  */
 export async function planQuestions(args: {
   interviewId: string;
@@ -33,9 +33,9 @@ export async function planQuestions(args: {
   count: number;
 }): Promise<string[]> {
   const roleLine = args.targetRole
-    ? `The candidate is practising for this role: "${args.targetRole}". Choose situations that ` +
+    ? `The candidate is practicing for this role: "${args.targetRole}". Choose situations that ` +
       `someone in that role would plausibly have faced, and use its vocabulary, but keep every ` +
-      `question behavioural rather than a test of role knowledge.`
+      `question behavioral rather than a test of role knowledge.`
     : "No target role was given, so keep the questions general.";
 
   const result = await chatJson<QuestionPlan>({
@@ -43,7 +43,7 @@ export async function planQuestions(args: {
     interviewId: args.interviewId,
     system: PERSONA,
     user:
-      `Write exactly ${args.count} behavioural interview questions, in the order you would ask them.\n\n` +
+      `Write exactly ${args.count} behavioral interview questions, in the order you would ask them.\n\n` +
       `${roleLine}\n\n` +
       `Rules:\n` +
       `- The first question must be an easy opener about a concrete past situation.\n` +
@@ -122,7 +122,7 @@ export async function nextMove(args: {
       `- It must quote or name something specific the candidate actually said: a person, a ` +
       `number, a decision, a tool, a moment. Put that exact wording in refers_to.\n` +
       `- One sentence, at most 30 words.\n` +
-      `- Do not evaluate the answer, do not compliment it, do not summarise it back.\n` +
+      `- Do not evaluate the answer, do not compliment it, do not summarize it back.\n` +
       `- Do not ask something the candidate has already answered.\n` +
       (mustFollowUp
         ? `- Set action to "follow_up".`

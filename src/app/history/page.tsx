@@ -27,8 +27,7 @@ export default async function HistoryPage({
           <div>
             <h1 className="h1">History</h1>
             <p className="mt-1.5 text-ink-soft">
-              Your own interviews, newest first. Open one to replay the audio and re-read the
-              report.
+              Your past interviews. Open one to see the report and play back your answers.
             </p>
           </div>
           <Link href="/new" className="btn btn-primary">
@@ -41,16 +40,16 @@ export default async function HistoryPage({
             role="status"
             className="mb-5 rounded-xl border border-line bg-raised px-4 py-3 text-[0.9375rem] text-ink-soft"
           >
-            That interview was removed from your History. The team still has its copy.
+            Interview removed from your History. The team still has a copy.
           </p>
         )}
 
         {interviews.length === 0 ? (
           <div className="card p-8 text-center">
-            <h2 className="h2">Nothing here yet</h2>
+            <h2 className="h2">No interviews yet</h2>
             <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] leading-relaxed text-ink-soft">
-              Once you finish an interview it shows up here with its transcript, its audio and its
-              report.
+              Your interviews will show up here, along with their reports, recordings, and
+              transcripts.
             </p>
             <Link href="/new" className="btn btn-primary mt-5">
               Start your first interview
@@ -61,7 +60,7 @@ export default async function HistoryPage({
             <div className="card overflow-hidden">
               <div className="hidden grid-cols-[6rem_1fr_6rem_8rem_auto] gap-4 border-b border-line bg-raised px-5 py-2.5 text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase sm:grid">
                 <span>Date</span>
-                <span>Target role</span>
+                <span>Role</span>
                 <span>Length</span>
                 <span>Status</span>
                 <span className="text-right">Actions</span>
@@ -112,7 +111,7 @@ export default async function HistoryPage({
               </ul>
             </div>
             <p className="mt-3.5 text-[0.8125rem] text-ink-faint">
-              Delete removes an interview from this list. The team keeps its copy.
+              Deleting an interview hides it from this list. The team still has a copy.
             </p>
           </>
         )}

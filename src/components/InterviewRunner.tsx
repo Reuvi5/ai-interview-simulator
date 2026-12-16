@@ -266,7 +266,7 @@ export function InterviewRunner({
     try {
       recorderRef.current = startRecording(mic.stream, pickRecorderMime());
     } catch {
-      setMicProblem("This browser could not start recording. Try Chrome, Edge or Safari.");
+      setMicProblem("This browser couldn't start recording. Try Chrome, Edge, or Safari.");
       setPhase("problem");
       return;
     }
@@ -357,7 +357,7 @@ export function InterviewRunner({
 
       const haveLive = payload.liveTranscript.trim().length > 0;
       if (!haveLive) {
-        setThinkingLabel("Writing down what you said…");
+        setThinkingLabel("Transcribing your answer…");
         await audioPromise;
       } else {
         setThinkingLabel("The interviewer is thinking…");
@@ -382,14 +382,14 @@ export function InterviewRunner({
             router.push(`/report/${interviewId}`);
             return;
           }
-          setProblem(data.error ?? "The interviewer could not continue. Please try again.");
+          setProblem(data.error ?? "Something went wrong. Please try again.");
           setCanRetrySubmit(true);
           setPhase("thinking");
           return;
         }
       } catch {
         setProblem(
-          "We lost the connection to the server. Your answers so far are saved. Try again when you are back online.",
+          "Lost connection to the server. Your answers so far are saved. Try again once you're back online.",
         );
         setCanRetrySubmit(true);
         setPhase("thinking");
@@ -411,7 +411,7 @@ export function InterviewRunner({
         await askQuestion(data.turn);
         return;
       }
-      setProblem("The server sent back something unexpected. Please try again.");
+      setProblem("Something went wrong. Please try again.");
       setCanRetrySubmit(true);
     },
     [askQuestion, interviewId, router],
@@ -525,21 +525,21 @@ export function InterviewRunner({
             </span>
             <div>
               <p className="text-[0.8125rem] font-semibold tracking-wide text-ink-faint uppercase">
-                {phase === "answering" ? "Listening to you" : "Interviewer"}
+                {phase === "answering" ? "Listening" : "Interviewer"}
               </p>
               <p className="text-[0.9375rem] text-ink-soft">
-                {phase === "ready" && "Ready when you are."}
-                {speaking && "Asking the question…"}
-                {phase === "asking" && needsManualStart && "Read the question, then start answering."}
+                {phase === "ready" && "Ready to start."}
+                {speaking && "Reading the question…"}
+                {phase === "asking" && needsManualStart && "Read the question, then start your answer."}
                 {phase === "answering" &&
                   (firstVoiceAtRef.current === null
-                    ? "Take your time. Start whenever you are ready."
-                    : `You are speaking, ${formatClock(elapsed)} so far`)}
+                    ? "Start whenever you're ready."
+                    : `Recording, ${formatClock(elapsed)}`)}
                 {phase === "thinking" && !problem && thinkingLabel}
-                {phase === "thinking" && problem && "Waiting on you"}
-                {phase === "retry" && "That answer did not come through."}
-                {phase === "ending" && "Wrapping up…"}
-                {phase === "problem" && "The interview is paused."}
+                {phase === "thinking" && problem && "Paused"}
+                {phase === "retry" && "That answer didn't come through."}
+                {phase === "ending" && "Finishing up…"}
+                {phase === "problem" && "Paused."}
               </p>
             </div>
           </div>
@@ -561,18 +561,18 @@ export function InterviewRunner({
         {/* Controls */}
         {phase === "ready" && (
           <div className="card p-5 sm:p-6">
-            <h2 className="h2">Ready to begin</h2>
+            <h2 className="h2">Ready?</h2>
             <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
-              The interviewer will read the question out loud, then start listening. Pausing to
-              think never ends your turn. Only{" "}
-              <span className="font-medium text-ink">Done answering</span> does.
+              The interviewer will read the question out loud, then start recording your answer.
+              Take as long as you need. Recording only stops when you click{" "}
+              <span className="font-medium text-ink">Done answering</span>.
             </p>
             <button
               type="button"
               className="btn btn-primary btn-lg mt-5"
               onClick={() => void askQuestion(turn)}
             >
-              Hear the first question
+              Start
             </button>
           </div>
         )}
@@ -580,7 +580,7 @@ export function InterviewRunner({
         {phase === "asking" && needsManualStart && (
           <div className="card p-5">
             <p className="text-[0.9375rem] text-ink-soft">
-              The spoken voice is unavailable right now, so the question is written above.
+              Audio isn&rsquo;t available right now, so the question is shown above instead.
             </p>
             <button
               type="button"
@@ -599,8 +599,7 @@ export function InterviewRunner({
                 role="status"
                 className="rounded-xl border border-line bg-flag-soft px-4 py-3 text-[0.9375rem] text-flag"
               >
-                {formatClock(remaining)} left in this answer. The turn ends automatically at three
-                minutes.
+                {formatClock(remaining)} left. Answers stop recording automatically at 3 minutes.
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3">
@@ -623,7 +622,7 @@ export function InterviewRunner({
               </button>
             </div>
             <p className="text-[0.8125rem] text-ink-faint">
-              Pausing never ends your turn. An answer can run 3 minutes.
+              Pausing won&rsquo;t stop the recording. Answers can be up to 3 minutes.
             </p>
           </>
         )}
@@ -646,7 +645,7 @@ export function InterviewRunner({
                     className="btn btn-secondary"
                     onClick={() => setConfirmEnd(true)}
                   >
-                    End interview and see the report
+                    End interview and see report
                   </button>
                 </div>
               </>
@@ -663,13 +662,13 @@ export function InterviewRunner({
           <div className="card border-flag/40 p-5">
             <h2 className="h2 text-flag">
               {retryReason === "transcription_failed"
-                ? "We could not write that answer down"
-                : "We did not catch any speech"}
+                ? "Couldn't transcribe that answer"
+                : "We didn't hear anything"}
             </h2>
             <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
               {retryReason === "transcription_failed"
-                ? "The transcription service failed on that recording, so the answer was not saved. Nothing has moved on — please give that answer again."
-                : "No words came through for that answer, so nothing was saved. Check that you are not muted, speak a little closer to the microphone, and give that answer again."}
+                ? "Something went wrong transcribing your recording, so it wasn't saved. Please answer the same question again."
+                : "No speech was picked up, so nothing was saved. Make sure you're not muted, move a little closer to your mic, and try again."}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
@@ -715,7 +714,7 @@ export function InterviewRunner({
         {phase === "ending" && (
           <div className="card flex items-center gap-3 p-5">
             <span className="size-4 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
-            <p className="text-[0.9375rem] text-ink-soft">Saving your interview and opening the report…</p>
+            <p className="text-[0.9375rem] text-ink-soft">Saving your interview…</p>
           </div>
         )}
 
@@ -739,12 +738,12 @@ export function InterviewRunner({
               <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-soft">
                 {transcript ||
                   (liveAvailable
-                    ? "Your words will appear here as you speak."
-                    : "This browser does not show a live transcript. Your answer is still recorded and written down for the report.")}
+                    ? "Your words will show up here as you talk."
+                    : "Live transcript isn't available in this browser. Your answer is still being recorded and will be transcribed for the report.")}
               </p>
             )}
             <p className="mt-3 text-[0.75rem] text-ink-faint">
-              No scores are shown during the interview. Feedback comes at the end.
+              You&rsquo;ll get feedback after the interview.
             </p>
           </section>
         )}
@@ -771,11 +770,11 @@ export function InterviewRunner({
         >
           <div className="card w-full max-w-md p-6">
             <h2 id="end-title" className="h2">
-              End this interview now?
+              End the interview?
             </h2>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
-              You will get a report on the answers you have already finished.
-              {phase === "answering" && " The answer you are giving right now will not be included."}
+              You&rsquo;ll get a report on the answers you&rsquo;ve finished so far.
+              {phase === "answering" && " The answer you're giving now won't be included."}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button

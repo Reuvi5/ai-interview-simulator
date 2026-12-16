@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLock } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Shared shell for the privacy and terms pages, which must be public. */
 export function LegalPage({
@@ -19,9 +20,12 @@ export function LegalPage({
         <Link href="/">
           <BrandLock />
         </Link>
-        <Link href="/docs" className="text-sm text-ink-soft underline-offset-4 hover:underline">
-          Documentation
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/docs" className="text-sm text-ink-soft underline-offset-4 hover:underline">
+            How it works
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main>

@@ -87,10 +87,10 @@ export function MicCheck({ onReady }: { onReady: (ready: boolean) => void }) {
           ))}
         </ol>
         <p className="mt-3 text-[0.875rem] font-medium text-flag">
-          The interview cannot start without a working microphone.
+          You need a working microphone to start the interview.
         </p>
         <button type="button" onClick={start} className="btn btn-secondary mt-3.5">
-          Check again
+          Try again
         </button>
       </div>
     );
@@ -106,20 +106,20 @@ export function MicCheck({ onReady }: { onReady: (ready: boolean) => void }) {
                 <CheckIcon /> We can hear you
               </span>
             ) : (
-              "Microphone check"
+              "Test your microphone"
             )}
           </p>
           <p className="mt-0.5 text-[0.8125rem] text-ink-soft">
-            {status === "idle" && "Required before the interview can start."}
+            {status === "idle" && "Required before you start."}
             {status === "opening" && "Waiting for permission…"}
-            {status === "listening" && "Say a few words to test it."}
+            {status === "listening" && "Say a few words."}
             {status === "heard" && `Microphone: ${device}`}
           </p>
         </div>
 
         {status === "idle" && (
           <button type="button" onClick={start} className="btn btn-secondary">
-            Check microphone
+            Test microphone
           </button>
         )}
         {status === "opening" && (

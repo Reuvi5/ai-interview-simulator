@@ -26,14 +26,14 @@ export function DeleteInterviewButton({ id, label }: { id: string; label: string
         >
           <div className="card w-full max-w-md p-6">
             <h2 id={`del-${id}`} className="h2">
-              Remove this interview from your History?
+              Delete this interview?
             </h2>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
               {label}
             </p>
             <p className="mt-3 rounded-lg bg-flag-soft px-3.5 py-3 text-[0.875rem] leading-relaxed text-flag">
-              This hides it from you. It does not erase it: the team and the instructor keep their
-              copy, including the audio, and it stays visible to them marked as deleted by you.
+              It&rsquo;ll be removed from your History, but it won&rsquo;t be erased. The team and
+              instructor will still be able to see it, including the audio, marked as deleted.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" className="btn btn-secondary" onClick={() => setAsking(false)}>
@@ -42,7 +42,7 @@ export function DeleteInterviewButton({ id, label }: { id: string; label: string
               <form action={deleteInterview}>
                 <input type="hidden" name="id" value={id} />
                 <button type="submit" className="btn btn-danger w-full sm:w-auto">
-                  Remove from my History
+                  Delete
                 </button>
               </form>
             </div>

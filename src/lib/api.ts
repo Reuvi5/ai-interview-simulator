@@ -21,22 +21,22 @@ export function aiFailureMessage(e: unknown): { message: string; status: number 
       case "config":
         return {
           message:
-            "The AI service is not configured on this deployment, so the interview cannot run. The site owner needs to check the API key.",
+            "The AI service isn't set up on this site, so interviews can't run. The site owner needs to check the API key.",
           status: 503,
         };
       case "rate_limit":
         return {
-          message: "The AI service is busy right now. Please wait a moment and try again.",
+          message: "The AI service is busy. Wait a moment and try again.",
           status: 503,
         };
       case "timeout":
         return {
-          message: "The AI service did not respond in time. Please try again.",
+          message: "The AI service took too long to respond. Please try again.",
           status: 504,
         };
       default:
         return {
-          message: "The AI service returned an error. Please try again.",
+          message: "The AI service ran into an error. Please try again.",
           status: 503,
         };
     }
@@ -54,15 +54,15 @@ export async function loadInterview(
   id: string,
 ): Promise<AuthedInterview | NextResponse> {
   const user = await currentUser();
-  if (!user) return fail("You are not signed in.", 401);
-  if (!user.noticeAccepted) return fail("You have not accepted the recording notice.", 403);
+  if (!user) return fail("You're not signed in.", 401);
+  if (!user.noticeAccepted) return fail("You need to accept the recording notice first.", 403);
 
   const interview = await getInterviewFor(id, {
     accountId: user.accountId,
     email: user.email,
     role: user.role,
   });
-  if (!interview) return fail("That interview was not found.", 404);
+  if (!interview) return fail("Interview not found.", 404);
   return { user, interview };
 }
 
@@ -75,7 +75,7 @@ export function requireOwner(
   ctx: AuthedInterview,
 ): NextResponse | null {
   if (ctx.interview.ownerId !== ctx.user.accountId) {
-    return fail("Only the person who ran this interview can change it.", 403);
+    return fail("Only the person who took this interview can change it.", 403);
   }
   return null;
 }

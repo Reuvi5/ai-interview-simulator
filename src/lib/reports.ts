@@ -101,7 +101,7 @@ export function answeredTurns(turns: Turn[]): Turn[] {
 /**
  * Transcription runs in the background while the interview continues, so the
  * report waits briefly for any answer still being transcribed. If one does not
- * arrive, the live transcript is used and labelled as such rather than holding
+ * arrive, the live transcript is used and labeled as such rather than holding
  * the whole report up.
  */
 async function settleTranscripts(interviewId: string, budgetMs = 12_000): Promise<Turn[]> {

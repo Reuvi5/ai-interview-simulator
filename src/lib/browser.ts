@@ -47,10 +47,10 @@ export function detectCapabilities(): Capabilities {
   const browser = detectBrowser();
 
   const blockers: string[] = [];
-  if (!secureContext) blockers.push("This page must be served over HTTPS to use a microphone.");
-  if (!getUserMedia) blockers.push("This browser cannot give a page access to a microphone.");
-  if (!mediaRecorder) blockers.push("This browser cannot record audio.");
-  if (!audioContext) blockers.push("This browser cannot measure the microphone level.");
+  if (!secureContext) blockers.push("This page needs to use HTTPS to access a microphone.");
+  if (!getUserMedia) blockers.push("This browser doesn't support microphone access.");
+  if (!mediaRecorder) blockers.push("This browser can't record audio.");
+  if (!audioContext) blockers.push("This browser can't measure microphone volume.");
 
   return {
     secureContext,

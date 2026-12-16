@@ -39,14 +39,14 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
       });
       const data = (await res.json()) as { interviewId?: string; error?: string };
       if (!res.ok || !data.interviewId) {
-        setError(data.error ?? "The interview could not be started. Please try again.");
+        setError(data.error ?? "Couldn't start the interview. Please try again.");
         setStarting(false);
         return;
       }
       router.push(`/interview/${data.interviewId}`);
     } catch {
       setError(
-        "We could not reach the server. Check your connection and try again.",
+        "Couldn't reach the server. Check your connection and try again.",
       );
       setStarting(false);
     }
@@ -57,12 +57,12 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
       <header>
         <h1 className="h1">New interview</h1>
         <p className="mt-1.5 text-ink-soft">
-          Behavioural interview.{" "}
+          Behavioral interview.{" "}
           {exempt ? (
-            <span>No daily limit on this account.</span>
+            <span>Your account has no daily limit.</span>
           ) : capReached ? (
             <span className="font-medium text-flag">
-              You have used all {cap} interviews for today.
+              You&rsquo;ve used all {cap} of today&rsquo;s interviews.
             </span>
           ) : (
             <span>
@@ -76,33 +76,33 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         <div role="status" className="rounded-xl border border-line bg-flag-soft p-4">
           <p className="font-semibold text-flag">Daily limit reached</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
-            Each account can start {cap} interviews a day. Your limit resets at {resetsAt}. Your
-            past interviews are still in History.
+            You can start {cap} interviews a day. Your limit resets at {resetsAt}. You can still
+            look at past interviews in History.
           </p>
         </div>
       )}
 
       {caps && !caps.canRun && (
         <div role="alert" className="rounded-xl border border-line bg-flag-soft p-4">
-          <p className="font-semibold text-flag">This browser cannot run the interview</p>
+          <p className="font-semibold text-flag">This browser can&rsquo;t run the interview</p>
           <ul className="mt-2 space-y-1 text-[0.9375rem] text-ink-soft">
             {caps.blockers.map((b) => (
               <li key={b}>{b}</li>
             ))}
           </ul>
           <p className="mt-2.5 text-[0.9375rem] text-ink-soft">
-            Open this site in the current version of Chrome, Edge or Safari.
+            Try the latest version of Chrome, Edge, or Safari.
           </p>
         </div>
       )}
 
       {caps?.canRun && !caps.tested && (
         <div role="status" className="rounded-xl border border-line bg-raised p-4">
-          <p className="font-semibold">This browser has not been tested</p>
+          <p className="font-semibold">This browser hasn&rsquo;t been tested</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
-            The interview is tested on the current Chrome, Edge and Safari. Your browser can record
-            audio, so it should work, but the live transcript during the interview may be missing.
-            Your answers are still transcribed afterwards for the report.
+            We test on Chrome, Edge, and Safari. Your browser can record audio, so the interview
+            should work, but the live transcript might not show up. Your answers will still be
+            transcribed for the report.
           </p>
         </div>
       )}
@@ -111,7 +111,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         <div className="space-y-5">
           <div>
             <label htmlFor="role" className="label">
-              Target role <span className="font-normal text-ink-faint">(optional)</span>
+              Job you&rsquo;re preparing for <span className="font-normal text-ink-faint">(optional)</span>
             </label>
             <input
               id="role"
@@ -124,7 +124,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
               disabled={blocked}
             />
             <p className="mt-1.5 text-[0.8125rem] text-ink-faint">
-              The questions are written for this role. Leave it blank for general questions.
+              Questions will be tailored to this job. Leave it blank for general questions.
             </p>
           </div>
 
@@ -160,8 +160,8 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
               })}
             </div>
             <p className="mt-2 text-[0.8125rem] text-ink-faint">
-              Each question is followed by one or two follow-ups, so expect roughly{" "}
-              {LENGTHS[length].questions * 2} to {LENGTHS[length].questions * 3} answers in total.
+              Most questions get one or two follow-ups, so expect about{" "}
+              {LENGTHS[length].questions * 2} to {LENGTHS[length].questions * 3} answers total.
             </p>
           </fieldset>
 
@@ -176,18 +176,18 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
 
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" className="btn btn-primary btn-lg" onClick={start} disabled={!canStart}>
-            {starting ? "Writing your questions…" : "Start interview"}
+            {starting ? "Preparing your questions…" : "Start interview"}
           </button>
           {!micReady && caps?.canRun && !capReached && (
             <span className="text-[0.875rem] text-ink-faint">
-              Run the microphone check first.
+              Test your microphone first.
             </span>
           )}
         </div>
       </div>
 
       <p className="text-[0.8125rem] text-ink-faint">
-        Works in the current Chrome, Edge and Safari, on a laptop, desktop or phone.
+        Works in Chrome, Edge, and Safari on computers and phones.
       </p>
     </div>
   );
