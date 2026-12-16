@@ -58,12 +58,12 @@ export default async function HistoryPage({
         ) : (
           <>
             <div className="card overflow-hidden">
-              <div className="hidden grid-cols-[6rem_1fr_6rem_8rem_auto] gap-4 border-b border-line bg-raised px-5 py-2.5 text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase sm:grid">
+              <div className="hidden grid-cols-[6rem_1fr_6rem_8rem_9.5rem] gap-4 border-b border-line bg-raised px-5 py-2.5 text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase sm:grid">
                 <span>Date</span>
                 <span>Role</span>
                 <span>Length</span>
                 <span>Status</span>
-                <span className="text-right">Actions</span>
+                <span className="sr-only">Actions</span>
               </div>
               <ul>
                 {interviews.map((interview) => {
@@ -76,7 +76,7 @@ export default async function HistoryPage({
                   return (
                     <li
                       key={interview.id}
-                      className="grid gap-x-4 gap-y-2 border-b border-line px-5 py-4 last:border-b-0 sm:grid-cols-[6rem_1fr_6rem_8rem_auto] sm:items-center"
+                      className="grid gap-x-4 gap-y-2 border-b border-line px-5 py-4 last:border-b-0 sm:grid-cols-[6rem_1fr_6rem_8rem_9.5rem] sm:items-center"
                     >
                       <span className="text-[0.9375rem] text-ink-soft tabular-nums">{date}</span>
                       <span className="truncate text-[0.9375rem] font-[520]">{role}</span>
@@ -84,20 +84,20 @@ export default async function HistoryPage({
                       <span>
                         <StatusPill status={interview.status} />
                       </span>
-                      <span className="flex items-center gap-1 sm:justify-end">
+                      <span className="flex items-center gap-1.5 sm:justify-end">
                         {interview.status === "in_progress" ? (
                           <Link
                             href={`/interview/${interview.id}`}
-                            className="btn btn-ghost px-2.5 py-1.5 text-[0.875rem] text-accent-ink"
+                            className="btn btn-secondary w-[6.75rem] px-3 py-1.5 text-[0.8125rem]"
                           >
                             Resume
                           </Link>
                         ) : (
                           <Link
                             href={`/report/${interview.id}`}
-                            className="btn btn-ghost px-2.5 py-1.5 text-[0.875rem] text-accent-ink"
+                            className="btn btn-secondary w-[6.75rem] px-3 py-1.5 text-[0.8125rem]"
                           >
-                            Open
+                            View report
                           </Link>
                         )}
                         <DeleteInterviewButton

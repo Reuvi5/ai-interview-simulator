@@ -76,20 +76,20 @@ export default async function TeamPage() {
           </div>
         ) : (
           <div className="card overflow-hidden">
-            <div className="hidden grid-cols-[1fr_5rem_10rem_4rem_6rem_5rem_auto] gap-4 border-b border-line bg-raised px-5 py-2.5 text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase lg:grid">
+            <div className="hidden grid-cols-[1fr_5rem_10rem_4rem_6rem_5rem_5rem] gap-4 border-b border-line bg-raised px-5 py-2.5 text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase lg:grid">
               <span>User</span>
               <span>Date</span>
               <span>Status</span>
               <span>Answers</span>
               <span>Rating</span>
               <span>AI cost</span>
-              <span className="text-right">Open</span>
+              <span className="pr-2.5 text-right">Open</span>
             </div>
             <ul>
               {interviews.map((row) => (
                 <li
                   key={row.id}
-                  className="grid gap-x-4 gap-y-2 border-b border-line px-5 py-4 last:border-b-0 lg:grid-cols-[1fr_5rem_10rem_4rem_6rem_5rem_auto] lg:items-center"
+                  className="grid gap-x-4 gap-y-2 border-b border-line px-5 py-4 last:border-b-0 lg:grid-cols-[1fr_5rem_10rem_4rem_6rem_5rem_5rem] lg:items-center"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[0.9375rem] font-[520]">

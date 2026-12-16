@@ -11,10 +11,20 @@ export function DeleteInterviewButton({ id, label }: { id: string; label: string
     <>
       <button
         type="button"
-        className="btn btn-ghost px-2.5 py-1.5 text-[0.875rem] text-flag"
+        className="btn btn-ghost size-8 p-0 text-ink-faint hover:bg-flag-soft hover:text-flag"
         onClick={() => setAsking(true)}
+        aria-label={`Delete interview: ${label}`}
+        title="Delete"
       >
-        Delete
+        <svg viewBox="0 0 24 24" className="size-[17px]" fill="none" aria-hidden>
+          <path
+            d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4L18 7M9 7V4.8c0-.4.3-.8.8-.8h4.4c.5 0 .8.4.8.8V7"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
 
       {asking && (
