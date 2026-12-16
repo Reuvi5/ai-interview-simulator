@@ -5,7 +5,7 @@ import { env } from "./env";
 import { chatCost, sttCost, ttsCost } from "./pricing";
 import { appDay } from "./time";
 
-export const PROMPT_VERSION = "v1.2.0";
+export const PROMPT_VERSION = "v1.3.0";
 
 let client: OpenAI | null = null;
 

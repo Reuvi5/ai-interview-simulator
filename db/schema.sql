@@ -144,3 +144,5 @@ ALTER TABLE reports ADD COLUMN IF NOT EXISTS generating_at timestamptz;
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS score int;
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS summary text;
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS strengths jsonb NOT NULL DEFAULT '[]'::jsonb;
+-- One sentence the candidate said, and a stronger way to say it.
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS rephrase jsonb;

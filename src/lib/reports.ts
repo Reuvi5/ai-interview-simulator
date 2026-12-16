@@ -22,6 +22,7 @@ type ReportDbRow = {
   score?: number | null;
   summary?: string | null;
   strengths?: { text: string; answerLabel: string | null }[] | null;
+  rephrase?: ReportRow["rephrase"];
   error: string | null;
   attempts: number;
   ready_at: string | null;
@@ -38,6 +39,7 @@ function toReport(r: ReportDbRow): ReportRow {
     score: r.score ?? null,
     summary: r.summary ?? null,
     strengths: r.strengths ?? [],
+    rephrase: r.rephrase ?? null,
     error: r.error,
     attempts: r.attempts,
     readyAt: r.ready_at ? new Date(r.ready_at).toISOString() : null,
@@ -153,7 +155,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
       await withDb(
         (s) => s`
           UPDATE reports SET status = 'ready', fixes = '[]'::jsonb, error = NULL,
-                             score = NULL, summary = NULL, strengths = '[]'::jsonb,
+                             score = NULL, summary = NULL, strengths = '[]'::jsonb, rephrase = NULL,
                              ready_at = now(), prompt_version = ${PROMPT_VERSION},
                              model = ${env.chatModel}
           WHERE id = ${report.id}
@@ -198,6 +200,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
                            fixes = ${JSON.stringify(analysis.fixes)}::jsonb,
                            score = ${analysis.score}, summary = ${analysis.summary || null},
                            strengths = ${JSON.stringify(analysis.strengths)}::jsonb,
+                           rephrase = ${analysis.rephrase ? JSON.stringify(analysis.rephrase) : null}::jsonb,
                            prompt_version = ${PROMPT_VERSION}, model = ${env.chatModel}
         WHERE id = ${report.id}
       `,

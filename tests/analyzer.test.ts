@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
+import { checkRephrase, clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
 
 const TRANSCRIPT =
   "Last spring my project partner wanted to rewrite our whole backend two weeks before the " +
@@ -72,4 +72,39 @@ test("the overall score is always a whole number from 1 to 10", () => {
   assert.equal(clampScore(14), 10);
   assert.equal(clampScore("9"), 9);
   assert.equal(clampScore(undefined), 6);
+});
+
+const TURNS = [
+  { label: "Answer 1", transcript: TRANSCRIPT },
+  { label: "Answer 2", transcript: "I guess I kind of helped out with the launch a bit." },
+];
+
+test("a rephrase keeps the candidate's real sentence and the answer it came from", () => {
+  const r = checkRephrase(
+    {
+      answer_number: 2,
+      original: "I guess I kind of helped out with the launch a bit.",
+      improved: "I helped run the launch.",
+      why: "It sounds more confident.",
+    },
+    TURNS,
+  );
+  assert.equal(r?.answerLabel, "Answer 2");
+  assert.equal(r?.improved, "I helped run the launch.");
+});
+
+test("a rephrase with the wrong answer number still finds the right answer", () => {
+  const r = checkRephrase(
+    { answer_number: 1, original: "I kind of helped out with the launch", improved: "I helped run the launch.", why: "" },
+    TURNS,
+  );
+  assert.equal(r?.answerLabel, "Answer 2");
+});
+
+// The rephrase is shown next to "You said", so it must never misquote.
+test("a rephrase whose original was never said is dropped", () => {
+  assert.equal(
+    checkRephrase({ answer_number: 2, original: "I led the whole launch myself", improved: "x y z", why: "" }, TURNS),
+    null,
+  );
 });

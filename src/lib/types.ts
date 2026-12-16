@@ -63,6 +63,7 @@ export type ReportRow = {
   score: number | null;
   summary: string | null;
   strengths: { text: string; answerLabel: string | null }[];
+  rephrase: { original: string; improved: string; why: string; answerLabel: string | null } | null;
   error: string | null;
   attempts: number;
   readyAt: string | null;

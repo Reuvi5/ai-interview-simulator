@@ -107,8 +107,9 @@ export default async function DocsPage() {
           <Section id="report" title="Reading the report">
             <p>
               The report starts with your score out of 10 and a short summary, followed by what
-              you did well and a few next steps to try. After that, each answer has its own section
-              with:
+              you did well and a few next steps to try. It also picks one sentence you said and
+              shows a stronger way to say it, using only what you actually told the interviewer.
+              After that, each answer has its own section with:
             </p>
             <ul className="mt-3 space-y-2">
               <Bullet>

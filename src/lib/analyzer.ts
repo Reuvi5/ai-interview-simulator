@@ -46,9 +46,47 @@ export type Analysis = {
   /** Two encouraging sentences: what went well, then what would raise the score. */
   summary: string;
   strengths: Fix[];
+  /** One sentence the candidate said, and a stronger way to say it. */
+  rephrase: Rephrase | null;
+};
+
+export type Rephrase = {
+  original: string;
+  improved: string;
+  why: string;
+  answerLabel: string | null;
 };
 
 /** Keeps a model's score a whole number from 1 to 10, whatever it returned. */
+/** The quote, if it really appears in the transcript; otherwise null. */
+export function exactQuote(quote: string, transcript: string): string | null {
+  const q = (quote ?? "").trim().replace(/^["“]|["”]$/g, "");
+  return q.length >= 4 && normalize(transcript).includes(normalize(q)) ? q : null;
+}
+
+/**
+ * The rephrase only makes sense next to the candidate's real words, so unlike
+ * a note's quote there is no substitute: if the model's "original" is not in
+ * the answer it points at, the rephrase is dropped.
+ */
+export function checkRephrase(
+  raw: { answer_number: number; original: string; improved: string; why: string } | undefined,
+  turns: { label: string; transcript: string }[],
+): Rephrase | null {
+  if (!raw) return null;
+  const named = turns[Number(raw.answer_number) - 1];
+  // Check the answer it names first, then the rest: a wrong answer number
+  // should not cost a good rephrase.
+  for (const turn of named ? [named, ...turns] : turns) {
+    const original = exactQuote(raw.original, turn.transcript);
+    if (!original) continue;
+    const improved = raw.improved?.trim();
+    if (!improved || normalize(improved) === normalize(original)) return null;
+    return { original, improved, why: raw.why?.trim() ?? "", answerLabel: turn.label };
+  }
+  return null;
+}
+
 export function clampScore(n: unknown): number {
   const v = Math.round(Number(n));
   if (!Number.isFinite(v)) return 6;
@@ -99,8 +137,19 @@ const SCHEMA = {
     },
     score: { type: "integer" },
     summary: { type: "string" },
+    rephrase: {
+      type: "object",
+      properties: {
+        answer_number: { type: "integer" },
+        original: { type: "string" },
+        improved: { type: "string" },
+        why: { type: "string" },
+      },
+      required: ["answer_number", "original", "improved", "why"],
+      additionalProperties: false,
+    },
   },
-  required: ["answers", "fixes", "strengths", "score", "summary"],
+  required: ["answers", "fixes", "strengths", "score", "summary", "rephrase"],
   additionalProperties: false,
 } as const;
 
@@ -120,8 +169,8 @@ function normalize(s: string): string {
  * the quote honest.
  */
 export function verifyQuote(quote: string, transcript: string): string | null {
-  const q = (quote ?? "").trim().replace(/^["“]|["”]$/g, "");
-  if (q.length >= 4 && normalize(transcript).includes(normalize(q))) return q;
+  const exact = exactQuote(quote, transcript);
+  if (exact) return exact;
 
   const sentences = transcript
     .split(/(?<=[.!?])\s+/)
@@ -173,6 +222,7 @@ export async function analyze(args: {
     strengths: { text: string; answer_number: number }[];
     score: number;
     summary: string;
+    rephrase: { answer_number: number; original: string; improved: string; why: string };
   }>({
     step: "report",
     interviewId: args.interviewId,
@@ -221,10 +271,20 @@ export async function analyze(args: {
       `- 3-4: answers that mostly don't address the questions\n` +
       `- 1-2: essentially no real answers\n\n` +
       `Finally, summary: two warm sentences spoken to the candidate. The first says what went ` +
-      `well overall. The second names the one thing that would most raise the score.`,
+      `well overall. The second names the one thing that would most raise the score.\n\n` +
+      `Also return rephrase: the single sentence from the whole interview with the most room to ` +
+      `sound stronger - for example vague, hedging, rambling or passive - and a better way to ` +
+      `say it.\n` +
+      `- answer_number: the bracketed number of the answer it comes from\n` +
+      `- original: one sentence of 6 to 45 words, copied EXACTLY from that answer's verbatim ` +
+      `text, character for character\n` +
+      `- improved: the same point said more clearly and confidently, as the candidate could say ` +
+      `it out loud in an interview. Use only facts the candidate actually gave. Never add new ` +
+      `facts, numbers, names or results. Keep it about the same length or shorter.\n` +
+      `- why: one short, encouraging sentence on what makes the new version stronger.`,
     schemaName: "interview_report",
     schema: SCHEMA as unknown as Record<string, unknown>,
-    maxOutputTokens: 3000,
+    maxOutputTokens: 3400,
   });
 
   const returned = result.answers ?? [];
@@ -298,6 +358,7 @@ export async function analyze(args: {
     strengths,
     score: clampScore(result.score),
     summary: result.summary?.trim() ?? "",
+    rephrase: checkRephrase(result.rephrase, args.turns),
   };
 }
 

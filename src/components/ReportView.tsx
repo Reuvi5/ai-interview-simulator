@@ -97,6 +97,7 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   const fixes = data.report?.fixes ?? [];
   const strengths = data.report?.strengths ?? [];
   const score = data.report?.score ?? null;
+  const rephrase = data.report?.rephrase ?? null;
 
   return (
     <div className="space-y-6">
@@ -273,6 +274,8 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         </section>
       )}
 
+      {status === "ready" && rephrase && <RephraseCard rephrase={rephrase} />}
+
       {status === "ready" &&
         reviewed.map((turn, index) => (
           <AnswerCard
@@ -437,6 +440,46 @@ function AnswerCard({
             </div>
           )}
         </div>
+      )}
+    </section>
+  );
+}
+
+function RephraseCard({
+  rephrase,
+}: {
+  rephrase: { original: string; improved: string; why: string; answerLabel: string | null };
+}) {
+  return (
+    <section className="card p-5 sm:p-6" aria-labelledby="rephrase">
+      <h2 id="rephrase" className="h2">
+        Try saying it this way
+      </h2>
+      <p className="mt-1 text-[0.875rem] text-ink-soft">
+        One sentence from your interview, and a way to make it land harder.
+      </p>
+
+      <div className="mt-4 space-y-3">
+        <div className="rounded-xl border border-line bg-raised px-4 py-3.5">
+          <p className="text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
+            You said
+            {rephrase.answerLabel && (
+              <span className="font-normal normal-case tracking-normal"> &middot; {rephrase.answerLabel}</span>
+            )}
+          </p>
+          <p className="quote mt-1.5 text-ink-soft">&ldquo;{rephrase.original}&rdquo;</p>
+        </div>
+
+        <div className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3.5">
+          <p className="text-[0.75rem] font-semibold tracking-wide text-accent-ink uppercase">
+            Try instead
+          </p>
+          <p className="quote mt-1.5 text-ink">&ldquo;{rephrase.improved}&rdquo;</p>
+        </div>
+      </div>
+
+      {rephrase.why && (
+        <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-ink-soft">{rephrase.why}</p>
       )}
     </section>
   );
