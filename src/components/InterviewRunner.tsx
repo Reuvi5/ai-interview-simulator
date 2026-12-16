@@ -17,6 +17,8 @@ const VOICE_SUSTAIN_MS = 150;
 const UI_INTERVAL_MS = 70;
 /** Pace of the browser's own voice, used only when the AI voice is unavailable. */
 const BROWSER_VOICE_RATE = 1.08;
+/** The AI voice is played faster than it's made, pitch unchanged, for a quicker pace. */
+const QUESTION_PLAYBACK_RATE = 1.25;
 
 export type RunnerTurn = {
   id: string;
@@ -67,7 +69,6 @@ export function InterviewRunner({
   const recorderRef = useRef<Recorder | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const questionAudioUrlRef = useRef<string | null>(null);
   const frameRef = useRef<number | null>(null);
 
   const liveEnabledRef = useRef(true);
@@ -116,7 +117,6 @@ export function InterviewRunner({
       releaseQuestionAudio();
       recorderRef.current?.cancel();
       micRef.current?.close();
-      if (questionAudioUrlRef.current) URL.revokeObjectURL(questionAudioUrlRef.current);
     },
     [releaseQuestionAudio, stopLoop, stopRecognition],
   );
@@ -287,25 +287,10 @@ export function InterviewRunner({
       setNeedsManualStart(false);
       releaseQuestionAudio();
 
-      try {
-        const res = await fetch(
-          `/api/interviews/${interviewId}/speech?turnId=${encodeURIComponent(next.id)}`,
-        );
-        if (!res.ok) throw new Error("speech unavailable");
-        const blob = await res.blob();
-        if (questionAudioUrlRef.current) URL.revokeObjectURL(questionAudioUrlRef.current);
-        const url = URL.createObjectURL(blob);
-        questionAudioUrlRef.current = url;
-
-        const audio = new Audio(url);
-        audioElRef.current = audio;
-        audio.onended = () => void startAnswering();
-        audio.onerror = () => void startAnswering();
-        await audio.play();
-        return;
-      } catch {
-        // The spoken question is a nicety, not the product. Fall back to the
-        // browser's own voice, and then to reading it on screen.
+      // The spoken question is a nicety, not the product. If the AI voice
+      // can't play, fall back to the browser's own voice, and then to reading
+      // it on screen.
+      const fallBack = () => {
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
           try {
             const utterance = new SpeechSynthesisUtterance(next.text);
@@ -320,6 +305,40 @@ export function InterviewRunner({
           }
         }
         setNeedsManualStart(true);
+      };
+
+      // Point the player straight at the streamed audio so it starts playing
+      // as soon as the first bytes arrive, instead of waiting for the file.
+      const audio = new Audio();
+      audio.preload = "auto";
+      audio.defaultPlaybackRate = QUESTION_PLAYBACK_RATE;
+      audio.playbackRate = QUESTION_PLAYBACK_RATE;
+      audio.preservesPitch = true;
+      audioElRef.current = audio;
+
+      let started = false;
+      let failed = false;
+      const fail = () => {
+        if (failed || audioElRef.current !== audio) return;
+        failed = true;
+        audioElRef.current = null;
+        if (started) void startAnswering();
+        else fallBack();
+      };
+      audio.onplaying = () => {
+        started = true;
+      };
+      audio.onended = () => {
+        if (audioElRef.current === audio) void startAnswering();
+      };
+      audio.onerror = fail;
+      audio.src = `/api/interviews/${interviewId}/speech?turnId=${encodeURIComponent(next.id)}`;
+      try {
+        await audio.play();
+        // Some browsers reset the rate once the source loads.
+        audio.playbackRate = QUESTION_PLAYBACK_RATE;
+      } catch {
+        fail();
       }
     },
     [interviewId, releaseQuestionAudio, startAnswering],

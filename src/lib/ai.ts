@@ -5,7 +5,7 @@ import { env } from "./env";
 import { chatCost, sttCost, ttsCost } from "./pricing";
 import { appDay } from "./time";
 
-export const PROMPT_VERSION = "v1.3.0";
+export const PROMPT_VERSION = "v1.4.0";
 
 let client: OpenAI | null = null;
 
@@ -243,29 +243,31 @@ export async function transcribeAnswer(args: {
 // ---------------------------------------------------------------------------
 
 const VOICE_INSTRUCTIONS =
-  "Sound like a friendly, relaxed interviewer having a real conversation, not reading " +
-  "from a script. Speak at a natural, slightly brisk pace, a little quicker than a typical " +
-  "narration. Use natural intonation that rises and falls with the meaning, light emphasis " +
-  "on key words, and only brief pauses at commas. Be warm and genuinely interested, but " +
-  "not over the top.";
+  "Voice: a real person, a friendly hiring manager in their thirties, chatting across the " +
+  "table on a video call. Delivery: conversational and quick, like talking to a colleague, " +
+  "not presenting. Keep it moving: no dramatic pauses, no announcer voice, no sing-song. " +
+  "Tone: easygoing and curious. Questions end with a natural, casual lift.";
 
 /**
- * Pace for models that take a speed setting instead of instructions (tts-1).
- * The instruction-following model gets its pace from VOICE_INSTRUCTIONS.
+ * Speed setting for models that take one (tts-1). The browser already plays
+ * every question faster (see QUESTION_PLAYBACK_RATE in InterviewRunner), so
+ * this stays at normal speed to avoid doubling up.
  */
-const VOICE_SPEED = 1.1;
+const VOICE_SPEED = 1;
 
 /**
- * Speaks a question. Tries the configured model, then the fallback model. If
- * both fail the caller falls back to the browser's own speech synthesis, so a
- * text-to-speech outage degrades the voice rather than ending the interview.
+ * Speaks a question as a stream of mp3 audio, so playback can begin as soon as
+ * the first bytes arrive instead of after the whole file is made. Tries the
+ * configured model, then the fallback model. If both fail the caller falls
+ * back to the browser's own speech synthesis, so a text-to-speech outage
+ * degrades the voice rather than ending the interview.
  */
 export async function speak(args: {
   step: string;
   interviewId: string;
   turnId?: string | null;
   text: string;
-}): Promise<{ audio: Buffer; model: string }> {
+}): Promise<{ stream: ReadableStream<Uint8Array>; model: string }> {
   const models = [env.ttsModel, env.ttsFallbackModel].filter(
     (m, i, a) => m && a.indexOf(m) === i,
   );
@@ -282,19 +284,43 @@ export async function speak(args: {
         response_format: "mp3",
         ...(supportsInstructions ? { instructions: VOICE_INSTRUCTIONS } : { speed: VOICE_SPEED }),
       } as Parameters<OpenAI["audio"]["speech"]["create"]>[0]);
-      const audio = Buffer.from(await res.arrayBuffer());
-      await logCall({
-        interviewId: args.interviewId,
-        turnId: args.turnId,
-        step: args.step,
-        model,
-        input: args.text,
-        output: `${audio.length} bytes mp3`,
-        responseMs: Date.now() - started,
-        costUsd: ttsCost(model, args.text.length),
-        characters: args.text.length,
+      if (!res.body) throw new Error("Speech response had no body");
+      // Depending on the runtime the body is a web stream or a Node stream;
+      // both can be read chunk by chunk.
+      const source = res.body as unknown as AsyncIterable<Uint8Array>;
+
+      // Pass the audio through untouched, counting bytes, and log the call
+      // once the last byte has been sent.
+      let bytes = 0;
+      let firstByteMs = 0;
+      const iterator = source[Symbol.asyncIterator]();
+      const stream = new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          const { done, value } = await iterator.next();
+          if (!done) {
+            if (bytes === 0) firstByteMs = Date.now() - started;
+            bytes += value.length;
+            controller.enqueue(value);
+            return;
+          }
+          controller.close();
+          await logCall({
+            interviewId: args.interviewId,
+            turnId: args.turnId,
+            step: args.step,
+            model,
+            input: args.text,
+            output: `${bytes} bytes mp3, first audio after ${firstByteMs} ms`,
+            responseMs: Date.now() - started,
+            costUsd: ttsCost(model, args.text.length),
+            characters: args.text.length,
+          });
+        },
+        async cancel() {
+          await iterator.return?.();
+        },
       });
-      return { audio, model };
+      return { stream, model };
     } catch (e) {
       lastError = e;
       await logCall({

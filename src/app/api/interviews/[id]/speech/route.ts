@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   try {
     await assertWithinBudget();
-    const { audio } = await retryOnce(() =>
+    const { stream } = await retryOnce(() =>
       speak({
         step: turn.kind === "main" ? "speak_question" : "speak_follow_up",
         interviewId: id,
@@ -28,10 +28,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         text: turn.questionText,
       }),
     );
-    return new Response(new Uint8Array(audio), {
+    // Streamed, so the browser starts playing while the rest is still coming.
+    return new Response(stream, {
       headers: {
         "Content-Type": "audio/mpeg",
-        "Content-Length": String(audio.length),
         // Private to this viewer, but cached so replaying a question is free.
         "Cache-Control": "private, max-age=3600",
       },
