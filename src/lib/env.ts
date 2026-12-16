@@ -49,7 +49,7 @@ export const env = {
   sttModel: str("OPENAI_STT_MODEL", "whisper-1"),
   ttsModel: str("OPENAI_TTS_MODEL", "gpt-4o-mini-tts"),
   ttsFallbackModel: str("OPENAI_TTS_FALLBACK_MODEL", "tts-1"),
-  ttsVoice: str("OPENAI_TTS_VOICE", "alloy"),
+  ttsVoice: str("OPENAI_TTS_VOICE", "coral"),
 
   teamEmails: emailList("TEAM_EMAILS"),
   instructorEmails: emailList("INSTRUCTOR_EMAILS"),

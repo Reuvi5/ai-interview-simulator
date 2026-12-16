@@ -243,8 +243,17 @@ export async function transcribeAnswer(args: {
 // ---------------------------------------------------------------------------
 
 const VOICE_INSTRUCTIONS =
-  "Speak as a calm, balanced, businesslike interviewer. Even pace, neutral warmth, " +
-  "no enthusiasm or judgment. Do not rush the end of sentences.";
+  "Sound like a friendly, relaxed interviewer having a real conversation, not reading " +
+  "from a script. Speak at a natural, slightly brisk pace, a little quicker than a typical " +
+  "narration. Use natural intonation that rises and falls with the meaning, light emphasis " +
+  "on key words, and only brief pauses at commas. Be warm and genuinely interested, but " +
+  "not over the top.";
+
+/**
+ * Pace for models that take a speed setting instead of instructions (tts-1).
+ * The instruction-following model gets its pace from VOICE_INSTRUCTIONS.
+ */
+const VOICE_SPEED = 1.1;
 
 /**
  * Speaks a question. Tries the configured model, then the fallback model. If
@@ -271,7 +280,7 @@ export async function speak(args: {
         voice: env.ttsVoice,
         input: args.text,
         response_format: "mp3",
-        ...(supportsInstructions ? { instructions: VOICE_INSTRUCTIONS } : {}),
+        ...(supportsInstructions ? { instructions: VOICE_INSTRUCTIONS } : { speed: VOICE_SPEED }),
       } as Parameters<OpenAI["audio"]["speech"]["create"]>[0]);
       const audio = Buffer.from(await res.arrayBuffer());
       await logCall({

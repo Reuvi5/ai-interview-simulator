@@ -15,6 +15,8 @@ const WARN_AT_MS = 150_000;
 const VOICE_THRESHOLD = 0.07;
 const VOICE_SUSTAIN_MS = 150;
 const UI_INTERVAL_MS = 70;
+/** Pace of the browser's own voice, used only when the AI voice is unavailable. */
+const BROWSER_VOICE_RATE = 1.08;
 
 export type RunnerTurn = {
   id: string;
@@ -307,7 +309,7 @@ export function InterviewRunner({
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
           try {
             const utterance = new SpeechSynthesisUtterance(next.text);
-            utterance.rate = 0.98;
+            utterance.rate = BROWSER_VOICE_RATE;
             utterance.onend = () => void startAnswering();
             utterance.onerror = () => setNeedsManualStart(true);
             window.speechSynthesis.cancel();
@@ -332,6 +334,7 @@ export function InterviewRunner({
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(turn.text);
+      utterance.rate = BROWSER_VOICE_RATE;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utterance);
     }
