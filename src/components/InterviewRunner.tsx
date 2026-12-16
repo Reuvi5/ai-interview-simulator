@@ -268,7 +268,7 @@ export function InterviewRunner({
     try {
       recorderRef.current = startRecording(mic.stream, pickRecorderMime());
     } catch {
-      setMicProblem("This browser couldn't start recording. Try Chrome, Edge, or Safari.");
+      setMicProblem("This browser couldn't start recording. Try updating it, or use a different browser.");
       setPhase("problem");
       return;
     }

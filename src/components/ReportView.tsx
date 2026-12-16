@@ -38,7 +38,9 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
     setRefused(null);
     setSeconds(0);
     try {
-      const res = await fetch(`/api/interviews/${meta.interviewId}/report`, { method: "POST" });
+      const res = await fetch(`/api/interviews/${meta.interviewId}/report`, {
+        method: "POST",
+      });
       const body = await res.json();
       if (res.ok) setData(body as ReportPayload);
       else setRefused((body as { error?: string }).error ?? "Couldn't load the report.");
@@ -123,13 +125,16 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         <div role="alert" className="card border-flag/40 p-5">
           <h2 className="h2 text-flag">This interview didn&rsquo;t finish</h2>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
-            {meta.failureReason ??
-              "Something went wrong partway through."}{" "}
-            Any answers you already gave are saved below. This interview doesn&rsquo;t count toward
-            your daily limit.
+            {meta.failureReason ?? "Something went wrong partway through."} Any answers you already
+            gave are saved below. This interview doesn&rsquo;t count toward your daily limit.
           </p>
           {status !== "ready" && reviewed.length === 0 && data.turns.some((t) => t.answered) && (
-            <button type="button" className="btn btn-primary mt-4" onClick={generate} disabled={working}>
+            <button
+              type="button"
+              className="btn btn-primary mt-4"
+              onClick={generate}
+              disabled={working}
+            >
               {working ? "Working…" : "Get feedback on saved answers"}
             </button>
           )}
@@ -140,8 +145,8 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         <div className="card p-5">
           <h2 className="h2">This interview isn&rsquo;t finished</h2>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
-            Pick up where you left off, or end it to get a report on the answers you&rsquo;ve
-            given so far.
+            Pick up where you left off, or end it to get a report on the answers you&rsquo;ve given
+            so far.
           </p>
           {meta.isOwner && (
             <Link href={`/interview/${meta.interviewId}`} className="btn btn-primary mt-4">
@@ -189,7 +194,12 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
             {data.report?.error ??
               "Something went wrong. Your recordings and transcripts are still saved."}
           </p>
-          <button type="button" className="btn btn-primary mt-4" onClick={generate} disabled={working}>
+          <button
+            type="button"
+            className="btn btn-primary mt-4"
+            onClick={generate}
+            disabled={working}
+          >
             {working ? "Trying again…" : "Retry"}
           </button>
         </div>
@@ -212,11 +222,12 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
       )}
 
       {status === "ready" && strengths.length > 0 && (
-        <section className="card p-5 sm:p-6" aria-labelledby="strengths">
-          <h2 id="strengths" className="h2">
-            What you did well
-          </h2>
-          <ul className="mt-4 space-y-3.5">
+        <Collapsible
+          id="strengths"
+          title="What you did well"
+          hint={strengths.length === 1 ? "1 strength" : `${strengths.length} strengths`}
+        >
+          <ul className="space-y-3.5">
             {strengths.map((item, i) => (
               <li key={`${i}-${item.text}`} className="flex gap-3.5">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ok-soft text-ok">
@@ -242,19 +253,16 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
               </li>
             ))}
           </ul>
-        </section>
+        </Collapsible>
       )}
 
       {status === "ready" && fixes.length > 0 && (
-        <section className="card p-5 sm:p-6" aria-labelledby="fixes">
-          <h2 id="fixes" className="h2">
-            Next steps
-          </h2>
-          <p className="mt-1 text-[0.875rem] text-ink-soft">
-            {fixes.length === 1 ? "One thing" : `${fixes.length} things`} to try next time to raise
-            your score.
-          </p>
-          <ol className="mt-4 space-y-3.5">
+        <Collapsible
+          id="fixes"
+          title="Next steps"
+          hint={`${fixes.length === 1 ? "1 thing" : `${fixes.length} things`} to try next time`}
+        >
+          <ol className="space-y-3.5">
             {fixes.map((fix, i) => (
               <li key={`${i}-${fix.text}`} className="flex gap-3.5">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[0.8125rem] font-semibold text-accent-ink">
@@ -271,19 +279,14 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
               </li>
             ))}
           </ol>
-        </section>
+        </Collapsible>
       )}
 
       {status === "ready" && rephrase && <RephraseCard rephrase={rephrase} />}
 
       {status === "ready" &&
-        reviewed.map((turn, index) => (
-          <AnswerCard
-            key={turn.id}
-            turn={turn}
-            feedback={feedbackByTurn.get(turn.id)!}
-            defaultOpen={index === 0}
-          />
+        reviewed.map((turn) => (
+          <AnswerCard key={turn.id} turn={turn} feedback={feedbackByTurn.get(turn.id)!} />
         ))}
 
       {status === "ready" && reviewed.length > 0 && meta.isOwner && (
@@ -304,16 +307,8 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   );
 }
 
-function AnswerCard({
-  turn,
-  feedback,
-  defaultOpen,
-}: {
-  turn: ReportTurn;
-  feedback: AnswerFeedbackRow;
-  defaultOpen: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
+function AnswerCard({ turn, feedback }: { turn: ReportTurn; feedback: AnswerFeedbackRow }) {
+  const [open, setOpen] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
 
   return (
@@ -332,7 +327,7 @@ function AnswerCard({
         </span>
         <span className="mt-0.5 flex shrink-0 items-center gap-2">
           {anyFlag(feedback) && <span className="pill bg-accent-soft text-accent-ink">Tip</span>}
-          <span className="text-[0.8125rem] text-ink-faint">{open ? "Hide" : "Show"}</span>
+          <Chevron open={open} />
         </span>
       </button>
 
@@ -415,7 +410,9 @@ function AnswerCard({
                 className="h-9 w-full max-w-sm"
               />
             ) : (
-              <span className="text-[0.8125rem] text-ink-faint">No audio saved for this answer.</span>
+              <span className="text-[0.8125rem] text-ink-faint">
+                No audio saved for this answer.
+              </span>
             )}
             <button
               type="button"
@@ -448,23 +445,28 @@ function AnswerCard({
 function RephraseCard({
   rephrase,
 }: {
-  rephrase: { original: string; improved: string; why: string; answerLabel: string | null };
+  rephrase: {
+    original: string;
+    improved: string;
+    why: string;
+    answerLabel: string | null;
+  };
 }) {
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="rephrase">
-      <h2 id="rephrase" className="h2">
-        Try saying it this way
-      </h2>
-      <p className="mt-1 text-[0.875rem] text-ink-soft">
-        One sentence from your interview, and a way to make it land harder.
-      </p>
-
-      <div className="mt-4 space-y-3">
+    <Collapsible
+      id="rephrase"
+      title="Try saying it this way"
+      hint="One sentence from your interview, said a stronger way"
+    >
+      <div className="space-y-3">
         <div className="rounded-xl border border-line bg-raised px-4 py-3.5">
           <p className="text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
             You said
             {rephrase.answerLabel && (
-              <span className="font-normal normal-case tracking-normal"> &middot; {rephrase.answerLabel}</span>
+              <span className="font-normal normal-case tracking-normal">
+                {" "}
+                &middot; {rephrase.answerLabel}
+              </span>
             )}
           </p>
           <p className="quote mt-1.5 text-ink-soft">&ldquo;{rephrase.original}&rdquo;</p>
@@ -481,7 +483,67 @@ function RephraseCard({
       {rephrase.why && (
         <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-ink-soft">{rephrase.why}</p>
       )}
+    </Collapsible>
+  );
+}
+
+/** A report section that shows only its title until it's clicked open. */
+function Collapsible({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="card overflow-hidden" aria-labelledby={id}>
+      <h2 id={id} className="h2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          className="flex w-full items-center gap-3 p-5 text-left hover:bg-raised sm:px-6"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block">{title}</span>
+            {hint && (
+              <span className="mt-0.5 block text-[0.875rem] font-normal text-ink-soft">{hint}</span>
+            )}
+          </span>
+          <Chevron open={open} />
+        </button>
+      </h2>
+      {open && (
+        <div id={`${id}-body`} className="border-t border-line p-5 sm:p-6">
+          {children}
+        </div>
+      )}
     </section>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden
+      className={`size-5 shrink-0 text-ink-faint transition-transform ${open ? "rotate-180" : ""}`}
+    >
+      <path
+        d="M5 7.5l5 5 5-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -491,7 +553,10 @@ function ScoreCard({ score, summary }: { score: number; summary: string | null }
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
         <ScoreRing score={score} />
         <div className="min-w-0">
-          <h2 id="score" className="text-[0.8125rem] font-semibold tracking-wide text-ink-faint uppercase">
+          <h2
+            id="score"
+            className="text-[0.8125rem] font-semibold tracking-wide text-ink-faint uppercase"
+          >
             Your score
           </h2>
           <p className="mt-1 text-[1.375rem] leading-tight font-[620] tracking-[-0.015em]">
@@ -599,9 +664,7 @@ function RatingBox({
         <span className="text-[0.8125rem] text-ink-faint">
           {state === "saving" && "Saving…"}
           {state === "saved" && "Saved"}
-          {state === "error" && (
-            <span className="text-flag">Couldn&rsquo;t save. Try again.</span>
-          )}
+          {state === "error" && <span className="text-flag">Couldn&rsquo;t save. Try again.</span>}
           {state === "idle" && "1 = not helpful, 5 = very helpful"}
         </span>
       </div>
@@ -644,5 +707,8 @@ function lengthDetail(ms: number | null): string | null {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }

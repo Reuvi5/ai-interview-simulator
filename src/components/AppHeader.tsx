@@ -5,7 +5,10 @@ import { isStaff, roleLabel } from "@/lib/roles";
 import { BrandLock } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
-type Props = { user: SessionUser; active?: "new" | "history" | "team" };
+type Props = {
+  user: SessionUser;
+  active?: "new" | "history" | "team" | "docs";
+};
 
 export function AppHeader({ user, active }: Props) {
   const items: { key: Props["active"]; href: string; label: string }[] = [
@@ -13,6 +16,7 @@ export function AppHeader({ user, active }: Props) {
     { key: "history", href: "/history", label: "History" },
   ];
   if (isStaff(user.role)) items.push({ key: "team", href: "/team", label: "Team view" });
+  items.push({ key: "docs", href: "/docs", label: "How it works" });
 
   const initials = (user.name || user.email)
     .split(/[\s@.]+/)

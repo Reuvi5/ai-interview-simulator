@@ -37,7 +37,10 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ targetRole: role, length }),
       });
-      const data = (await res.json()) as { interviewId?: string; error?: string };
+      const data = (await res.json()) as {
+        interviewId?: string;
+        error?: string;
+      };
       if (!res.ok || !data.interviewId) {
         setError(data.error ?? "Couldn't start the interview. Please try again.");
         setStarting(false);
@@ -45,9 +48,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
       }
       router.push(`/interview/${data.interviewId}`);
     } catch {
-      setError(
-        "Couldn't reach the server. Check your connection and try again.",
-      );
+      setError("Couldn't reach the server. Check your connection and try again.");
       setStarting(false);
     }
   }
@@ -91,7 +92,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
             ))}
           </ul>
           <p className="mt-2.5 text-[0.9375rem] text-ink-soft">
-            Try the latest version of Chrome, Edge, or Safari.
+            Try updating your browser, or open this page in a different one.
           </p>
         </div>
       )}
@@ -100,9 +101,8 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         <div role="status" className="rounded-xl border border-line bg-raised p-4">
           <p className="font-semibold">This browser hasn&rsquo;t been tested</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
-            We test on Chrome, Edge, and Safari. Your browser can record audio, so the interview
-            should work, but the live transcript might not show up. Your answers will still be
-            transcribed for the report.
+            Your browser can record audio, so the interview should work, but the live transcript
+            might not show up. Your answers will still be transcribed for the report.
           </p>
         </div>
       )}
@@ -111,7 +111,8 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         <div className="space-y-5">
           <div>
             <label htmlFor="role" className="label">
-              Job you&rsquo;re preparing for <span className="font-normal text-ink-faint">(optional)</span>
+              Job you&rsquo;re preparing for{" "}
+              <span className="font-normal text-ink-faint">(optional)</span>
             </label>
             <input
               id="role"
@@ -169,26 +170,28 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         </div>
 
         {error && (
-          <p role="alert" className="mt-5 rounded-lg bg-flag-soft px-3.5 py-3 text-[0.9375rem] text-flag">
+          <p
+            role="alert"
+            className="mt-5 rounded-lg bg-flag-soft px-3.5 py-3 text-[0.9375rem] text-flag"
+          >
             {error}
           </p>
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" className="btn btn-primary btn-lg" onClick={start} disabled={!canStart}>
+          <button
+            type="button"
+            className="btn btn-primary btn-lg"
+            onClick={start}
+            disabled={!canStart}
+          >
             {starting ? "Preparing your questions…" : "Start interview"}
           </button>
           {!micReady && caps?.canRun && !capReached && (
-            <span className="text-[0.875rem] text-ink-faint">
-              Test your microphone first.
-            </span>
+            <span className="text-[0.875rem] text-ink-faint">Test your microphone first.</span>
           )}
         </div>
       </div>
-
-      <p className="text-[0.8125rem] text-ink-faint">
-        Works in Chrome, Edge, and Safari on computers and phones.
-      </p>
     </div>
   );
 }

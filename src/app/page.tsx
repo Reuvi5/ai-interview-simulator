@@ -31,11 +31,42 @@ const STEPS = [
   },
 ];
 
+const REPORT_PARTS = [
+  {
+    name: "Score out of 10",
+    body: "The first thing you see, with a one-line summary of how it went.",
+  },
+  {
+    name: "What you did well",
+    body: "The strongest parts of your answers, so you know what to keep doing.",
+  },
+  {
+    name: "Next steps",
+    body: "A few specific things to try next time to raise your score.",
+  },
+  {
+    name: "Try saying it this way",
+    body: "One sentence you actually said, next to a stronger way to say it.",
+  },
+];
+
 const MEASURES = [
-  { name: "Filler words", body: "Counts words like um, uh, and like. Aim for 5 or fewer per minute." },
-  { name: "Answer length", body: "Time from your first word until you click Done answering. Aim for 30 seconds to 2 minutes." },
-  { name: "Rambling", body: "Whether you repeat yourself or never get to the point. The report quotes where it happened." },
-  { name: "Time to start", body: "How long you waited before you started answering. Aim for under 10 seconds." },
+  {
+    name: "Filler words",
+    body: "Counts words like um, uh, and like. Aim for 5 or fewer per minute.",
+  },
+  {
+    name: "Answer length",
+    body: "Time from your first word until you click Done answering. Aim for 30 seconds to 2 minutes.",
+  },
+  {
+    name: "Rambling",
+    body: "Whether you repeat yourself or never get to the point. The report quotes where it happened.",
+  },
+  {
+    name: "Time to start",
+    body: "How long you waited before you started answering. Aim for under 10 seconds.",
+  },
 ];
 
 export default async function LandingPage({
@@ -48,7 +79,9 @@ export default async function LandingPage({
   if (user) redirect(user.noticeAccepted ? "/new" : "/consent");
 
   const { error } = await searchParams;
-  const errorMessage = error ? (AUTH_ERRORS[error] ?? "Sign-in didn't finish. Please try again.") : null;
+  const errorMessage = error
+    ? (AUTH_ERRORS[error] ?? "Sign-in didn't finish. Please try again.")
+    : null;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-6">
@@ -130,29 +163,29 @@ export default async function LandingPage({
                 </ul>
               </div>
             ) : (
-            <form action={startGoogleSignIn} className="mt-6">
-              <button type="submit" className="btn btn-primary btn-lg w-full">
-                <svg viewBox="0 0 18 18" className="size-[18px]" aria-hidden>
-                  <path
-                    fill="#4285F4"
-                    d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.88 2.68-6.62z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M3.97 10.72a5.41 5.41 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"
-                  />
-                </svg>
-                Sign in with Google
-              </button>
-            </form>
+              <form action={startGoogleSignIn} className="mt-6">
+                <button type="submit" className="btn btn-primary btn-lg w-full">
+                  <svg viewBox="0 0 18 18" className="size-[18px]" aria-hidden>
+                    <path
+                      fill="#4285F4"
+                      d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.88 2.68-6.62z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M3.97 10.72a5.41 5.41 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"
+                    />
+                  </svg>
+                  Sign in with Google
+                </button>
+              </form>
             )}
 
             {problems.length === 0 && (
@@ -163,9 +196,8 @@ export default async function LandingPage({
 
             <div className="mt-6 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-soft">
               <p className="mb-1.5 font-semibold text-ink">Your answers are recorded</p>
-              We save the audio and transcript of every answer, and the project team and
-              instructor can access them. You&rsquo;ll see the full details before your first
-              interview.
+              We save the audio and transcript of every answer, and the project team and instructor
+              can access them. You&rsquo;ll see the full details before your first interview.
             </div>
           </div>
         </section>
@@ -187,11 +219,28 @@ export default async function LandingPage({
 
         <section className="border-t border-line py-12" aria-labelledby="measures">
           <h2 id="measures" className="h1 mb-2">
-            What the report measures
+            What&rsquo;s in your report
           </h2>
           <p className="mb-8 max-w-2xl text-ink-soft">
-            Every answer gets four stats. Anything outside the usual range is marked as room to
-            improve.
+            Your score comes first. Every other section starts closed, so the report stays easy to
+            scan, and you open the ones you want to read.
+          </p>
+          <dl className="grid gap-5 sm:grid-cols-2">
+            {REPORT_PARTS.map((m, i) => (
+              <div key={m.name} className="card p-5">
+                <dt className="h2 mb-1.5 flex items-center gap-2.5">
+                  {i === 0 && <span className="pill bg-accent-soft text-accent-ink">7/10</span>}
+                  {m.name}
+                </dt>
+                <dd className="text-[0.9375rem] leading-relaxed text-ink-soft">{m.body}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h3 className="h2 mt-10 mb-2">Stats for every answer</h3>
+          <p className="mb-5 max-w-2xl text-[0.9375rem] text-ink-soft">
+            Each answer also gets four stats, along with your recording and transcript. Anything
+            outside the usual range is marked as room to improve.
           </p>
           <dl className="grid gap-5 sm:grid-cols-2">
             {MEASURES.map((m) => (
@@ -208,7 +257,7 @@ export default async function LandingPage({
         <span>For practice only. Not a substitute for a real interview.</span>
         <span className="flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/docs" className="underline-offset-4 hover:underline">
-            Documentation
+            How it works
           </Link>
           <Link href="/privacy" className="underline-offset-4 hover:underline">
             Privacy
