@@ -48,7 +48,55 @@ export type Analysis = {
   strengths: Fix[];
   /** One sentence the candidate said, and a stronger way to say it. */
   rephrase: Rephrase | null;
+  /** Only for a retry: how this answer compares with the earlier attempt. */
+  comparison: Comparison | null;
 };
+
+export type Comparison = { summary: string; improved: string[]; stillToWorkOn: string };
+
+/** The earlier attempt at the same question, when the candidate is retrying it. */
+export type PreviousAttempt = {
+  question: string;
+  transcript: string;
+  answerLengthMs: number | null;
+  timeToStartMs: number | null;
+};
+
+const COMPARISON_SCHEMA = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    improved: { type: "array", items: { type: "string" } },
+    still_to_work_on: { type: "string" },
+  },
+  required: ["summary", "improved", "still_to_work_on"],
+  additionalProperties: false,
+} as const;
+
+/** The report schema, plus a comparison when there's an earlier attempt to compare with. */
+function reportSchema(withComparison: boolean): Record<string, unknown> {
+  if (!withComparison) return SCHEMA as unknown as Record<string, unknown>;
+  return {
+    ...SCHEMA,
+    properties: { ...SCHEMA.properties, comparison: COMPARISON_SCHEMA },
+    required: [...SCHEMA.required, "comparison"],
+  };
+}
+
+/** Tidies the model's comparison. Returns null if it has nothing to say. */
+export function checkComparison(
+  raw: { summary?: string; improved?: string[]; still_to_work_on?: string } | undefined,
+): Comparison | null {
+  if (!raw) return null;
+  const summary = raw.summary?.trim() ?? "";
+  const improved = (raw.improved ?? [])
+    .map((s) => String(s).trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  const stillToWorkOn = raw.still_to_work_on?.trim() ?? "";
+  if (!summary && improved.length === 0 && !stillToWorkOn) return null;
+  return { summary, improved, stillToWorkOn };
+}
 
 export type Rephrase = {
   original: string;
@@ -198,7 +246,10 @@ export async function analyze(args: {
   targetRole: string | null;
   turns: AnalysisTurn[];
   requireThreeFixes: boolean;
+  /** For a retry: the earlier answer to the same question. */
+  previous?: PreviousAttempt | null;
 }): Promise<Analysis> {
+  const previous = args.previous ?? null;
   const body = args.turns
     .map(
       (t, i) =>
@@ -223,6 +274,7 @@ export async function analyze(args: {
     score: number;
     summary: string;
     rephrase: { answer_number: number; original: string; improved: string; why: string };
+    comparison?: { summary: string; improved: string[]; still_to_work_on: string };
   }>({
     step: "report",
     interviewId: args.interviewId,
@@ -281,9 +333,24 @@ export async function analyze(args: {
       `- improved: the same point said more clearly and confidently, as the candidate could say ` +
       `it out loud in an interview. Use only facts the candidate actually gave. Never add new ` +
       `facts, numbers, names or results. Keep it about the same length or shorter.\n` +
-      `- why: one short, encouraging sentence on what makes the new version stronger.`,
+      `- why: one short, encouraging sentence on what makes the new version stronger.` +
+      (previous
+        ? `\n\nThe candidate is retrying a question they answered before. Their earlier ` +
+          `attempt at the same question, verbatim:\n"""${previous.transcript}"""\n` +
+          `Earlier attempt measured: answer length ` +
+          `${previous.answerLengthMs !== null ? formatClock(previous.answerLengthMs) : "unknown"}, ` +
+          `time to start ${previous.timeToStartMs !== null ? `${(previous.timeToStartMs / 1000).toFixed(1)} sec` : "unknown"}.\n\n` +
+          `Return comparison, comparing the new answer above with the earlier attempt:\n` +
+          `- summary: two warm sentences. The first says how this attempt compares overall. ` +
+          `The second says what would make the next attempt even better.\n` +
+          `- improved: up to 3 short, specific things that are better this time, each citing ` +
+          `what changed. Only list real improvements you can see in the transcripts. If ` +
+          `nothing improved, return an empty array.\n` +
+          `- still_to_work_on: one encouraging sentence on the most useful thing still to work ` +
+          `on, starting with "Next time, try".`
+        : ""),
     schemaName: "interview_report",
-    schema: SCHEMA as unknown as Record<string, unknown>,
+    schema: reportSchema(Boolean(previous)),
     maxOutputTokens: 3400,
   });
 
@@ -359,6 +426,7 @@ export async function analyze(args: {
     score: clampScore(result.score),
     summary: result.summary?.trim() ?? "",
     rephrase: checkRephrase(result.rephrase, args.turns),
+    comparison: previous ? checkComparison(result.comparison) : null,
   };
 }
 

@@ -90,6 +90,7 @@ export async function listAllInterviews(): Promise<TeamRow[]> {
       started_at: string;
       ended_at: string | null;
       deleted_by_user: boolean;
+      retry_of_turn_id?: string | null;
       rating: number | null;
       cost_usd: number;
       answers: number;
@@ -129,6 +130,7 @@ export async function listAllInterviews(): Promise<TeamRow[]> {
     startedAt: new Date(r.started_at).toISOString(),
     endedAt: r.ended_at ? new Date(r.ended_at).toISOString() : null,
     deletedByUser: r.deleted_by_user,
+    retryOfTurnId: r.retry_of_turn_id ?? null,
     rating: r.rating,
     costUsd: r.cost_usd,
     answers: r.answers,

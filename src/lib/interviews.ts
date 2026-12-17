@@ -24,6 +24,7 @@ type InterviewRow = {
   started_at: string;
   ended_at: string | null;
   deleted_by_user: boolean;
+  retry_of_turn_id?: string | null;
 };
 
 function toInterview(r: InterviewRow): Interview {
@@ -40,6 +41,7 @@ function toInterview(r: InterviewRow): Interview {
     startedAt: new Date(r.started_at).toISOString(),
     endedAt: r.ended_at ? new Date(r.ended_at).toISOString() : null,
     deletedByUser: r.deleted_by_user,
+    retryOfTurnId: r.retry_of_turn_id ?? null,
   };
 }
 
@@ -98,12 +100,30 @@ export async function capState(accountId: string, role: Role): Promise<CapState>
     return { used: 0, cap: env.dailyCap, remaining: env.dailyCap, exempt: true };
   }
   const rows = await rowsOf<{ n: number }[]>((s) => s`SELECT count(*)::int AS n FROM interviews
-        WHERE owner_id = ${accountId} AND started_day = ${appDay()}::date AND status <> 'failed'`);
+        WHERE owner_id = ${accountId} AND started_day = ${appDay()}::date AND status <> 'failed'
+          AND retry_of_turn_id IS NULL`);
   const used = rows[0]?.n ?? 0;
   return {
     used,
     cap: env.dailyCap,
     remaining: Math.max(0, env.dailyCap - used),
+    exempt: false,
+  };
+}
+
+/** Retries left today. Retries don't use up the full-interview limit. */
+export async function retryCapState(accountId: string, role: Role): Promise<CapState> {
+  if (isStaff(role)) {
+    return { used: 0, cap: env.dailyRetryCap, remaining: env.dailyRetryCap, exempt: true };
+  }
+  const rows = await rowsOf<{ n: number }[]>((s) => s`SELECT count(*)::int AS n FROM interviews
+        WHERE owner_id = ${accountId} AND started_day = ${appDay()}::date AND status <> 'failed'
+          AND retry_of_turn_id IS NOT NULL`);
+  const used = rows[0]?.n ?? 0;
+  return {
+    used,
+    cap: env.dailyRetryCap,
+    remaining: Math.max(0, env.dailyRetryCap - used),
     exempt: false,
   };
 }
@@ -122,11 +142,16 @@ export async function createInterviewShell(args: {
   accountId: string;
   targetRole: string | null;
   lengthKey: LengthKey;
+  /** For a retry: the answer being retried. A retry is always one question. */
+  retryOfTurnId?: string | null;
 }): Promise<Interview> {
-  const planned = LENGTHS[args.lengthKey].questions;
+  const retryOf = args.retryOfTurnId ?? null;
+  const planned = retryOf ? 1 : LENGTHS[args.lengthKey].questions;
   const rows = await rowsOf<InterviewRow[]>(
-    (s) => s`INSERT INTO interviews (owner_id, target_role, length_key, planned_questions, started_day)
-             VALUES (${args.accountId}, ${args.targetRole}, ${args.lengthKey}, ${planned}, ${appDay()}::date)
+    (s) => s`INSERT INTO interviews (owner_id, target_role, length_key, planned_questions, started_day,
+                                     retry_of_turn_id)
+             VALUES (${args.accountId}, ${args.targetRole}, ${args.lengthKey}, ${planned},
+                     ${appDay()}::date, ${retryOf})
              RETURNING *`,
   );
   return toInterview(rows[0]);

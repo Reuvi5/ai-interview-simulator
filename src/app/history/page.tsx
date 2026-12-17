@@ -71,7 +71,9 @@ export default async function HistoryPage({
                     month: "short",
                     day: "numeric",
                   });
-                  const length = LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey;
+                  const length = interview.retryOfTurnId
+                    ? "Retry"
+                    : (LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey);
                   const role = interview.targetRole ?? "No role given";
                   return (
                     <li

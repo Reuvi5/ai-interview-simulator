@@ -9,6 +9,7 @@ import {
   type Interview,
   type ReportPayload,
   type ReportRow,
+  type RetryOf,
   type Turn,
 } from "./types";
 
@@ -23,6 +24,7 @@ type ReportDbRow = {
   summary?: string | null;
   strengths?: { text: string; answerLabel: string | null }[] | null;
   rephrase?: ReportRow["rephrase"];
+  comparison?: ReportRow["comparison"];
   error: string | null;
   attempts: number;
   ready_at: string | null;
@@ -40,6 +42,7 @@ function toReport(r: ReportDbRow): ReportRow {
     summary: r.summary ?? null,
     strengths: r.strengths ?? [],
     rephrase: r.rephrase ?? null,
+    comparison: r.comparison ?? null,
     error: r.error,
     attempts: r.attempts,
     readyAt: r.ready_at ? new Date(r.ready_at).toISOString() : null,
@@ -82,7 +85,34 @@ export async function getAnswerFeedback(reportId: string): Promise<AnswerFeedbac
         JOIN turns t ON t.id = af.turn_id
         WHERE af.report_id = ${reportId}
         ORDER BY t.idx ASC`);
-  return rows.map((r) => ({
+  return rows.map(toFeedback);
+}
+
+/** The original answer a retry is compared against, with its feedback if it has any. */
+async function getRetryOf(turnId: string): Promise<RetryOf | null> {
+  const owner = await rowsOf<{ interview_id: string }[]>(
+    (s) => s`SELECT interview_id FROM turns WHERE id = ${turnId}`,
+  );
+  const interviewId = owner[0]?.interview_id;
+  if (!interviewId) return null;
+  const turn = (await listTurns(interviewId)).find((t) => t.id === turnId);
+  if (!turn) return null;
+  const feedback = await rowsOf<FeedbackDbRow[]>(
+    (s) => s`SELECT * FROM answer_feedback WHERE turn_id = ${turnId} LIMIT 1`,
+  );
+  return {
+    interviewId,
+    turnId,
+    question: turn.questionText,
+    transcript: (turn.answerTranscript ?? turn.liveTranscript ?? "").trim(),
+    answerLengthMs: turn.answerLengthMs,
+    timeToStartMs: turn.timeToStartMs,
+    feedback: feedback[0] ? toFeedback(feedback[0]) : null,
+  };
+}
+
+function toFeedback(r: FeedbackDbRow): AnswerFeedbackRow {
+  return {
     turnId: r.turn_id,
     note: r.note,
     quote: r.quote,
@@ -96,7 +126,7 @@ export async function getAnswerFeedback(reportId: string): Promise<AnswerFeedbac
     ramblingQuote: r.rambling_quote,
     timeToStartMs: r.time_to_start_ms,
     startFlagged: r.start_flagged,
-  }));
+  };
 }
 
 /** Answers that actually have something to review. */
@@ -156,6 +186,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
         (s) => s`
           UPDATE reports SET status = 'ready', fixes = '[]'::jsonb, error = NULL,
                              score = NULL, summary = NULL, strengths = '[]'::jsonb, rephrase = NULL,
+                             comparison = NULL,
                              ready_at = now(), prompt_version = ${PROMPT_VERSION},
                              model = ${env.chatModel}
           WHERE id = ${report.id}
@@ -163,6 +194,8 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
       );
       return (await getReportRow(interview.id))!;
     }
+
+    const previous = interview.retryOfTurnId ? await getRetryOf(interview.retryOfTurnId) : null;
 
     const analysis: Analysis = await analyze({
       interviewId: interview.id,
@@ -175,7 +208,17 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
         answerLengthMs: t.answerLengthMs,
         timeToStartMs: t.timeToStartMs,
       })),
-      requireThreeFixes: interview.status === "completed",
+      // A retry is one answer, so it gets a focused report rather than three fixes.
+      requireThreeFixes: interview.status === "completed" && !interview.retryOfTurnId,
+      previous:
+        previous && previous.transcript
+          ? {
+              question: previous.question,
+              transcript: previous.transcript,
+              answerLengthMs: previous.answerLengthMs,
+              timeToStartMs: previous.timeToStartMs,
+            }
+          : null,
     });
 
     await withDb((s) => s`DELETE FROM answer_feedback WHERE report_id = ${report.id}`);
@@ -201,6 +244,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
                            score = ${analysis.score}, summary = ${analysis.summary || null},
                            strengths = ${JSON.stringify(analysis.strengths)}::jsonb,
                            rephrase = ${analysis.rephrase ? JSON.stringify(analysis.rephrase) : null}::jsonb,
+                           comparison = ${analysis.comparison ? JSON.stringify(analysis.comparison) : null}::jsonb,
                            prompt_version = ${PROMPT_VERSION}, model = ${env.chatModel}
         WHERE id = ${report.id}
       `,
@@ -241,9 +285,15 @@ export async function reportPayload(id: string): Promise<ReportPayload> {
     getRating(id),
   ]);
   const answers = report ? await getAnswerFeedback(report.id) : [];
+  const retryRow = await rowsOf<{ retry_of_turn_id: string | null }[]>(
+    (s) => s`SELECT retry_of_turn_id FROM interviews WHERE id = ${id}`,
+  );
+  const retryOfTurnId = retryRow[0]?.retry_of_turn_id ?? null;
+  const retryOf = retryOfTurnId ? await getRetryOf(retryOfTurnId) : null;
 
   return {
     report,
+    retryOf,
     rating,
     answers,
     turns: turns.map((t) => ({

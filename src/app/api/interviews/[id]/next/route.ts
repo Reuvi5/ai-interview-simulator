@@ -79,6 +79,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
   }
 
+  // A retry is a single answer with no follow-ups, so it ends here.
+  if (interview.retryOfTurnId) {
+    await markEnded({ interviewId: id, status: "completed" });
+    await openReport(id);
+    return json({ action: "finished" });
+  }
+
   const block = turns.filter((t) => t.mainNumber === current.mainNumber);
   const followUpsAsked = block.filter((t) => t.kind === "followup").length;
   const exchanges = block

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkRephrase, clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
+import { checkComparison, checkRephrase, clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
 
 const TRANSCRIPT =
   "Last spring my project partner wanted to rewrite our whole backend two weeks before the " +
@@ -107,4 +107,19 @@ test("a rephrase whose original was never said is dropped", () => {
     checkRephrase({ answer_number: 2, original: "I led the whole launch myself", improved: "x y z", why: "" }, TURNS),
     null,
   );
+});
+
+test("checkComparison tidies the comparison and drops an empty one", () => {
+  assert.equal(checkComparison(undefined), null);
+  assert.equal(checkComparison({ summary: " ", improved: [], still_to_work_on: "" }), null);
+  const c = checkComparison({
+    summary: " Clearer this time. ",
+    improved: ["a", " ", "b", "c", "d"],
+    still_to_work_on: "Next time, try ending on the result.",
+  });
+  assert.deepEqual(c, {
+    summary: "Clearer this time.",
+    improved: ["a", "b", "c"],
+    stillToWorkOn: "Next time, try ending on the result.",
+  });
 });

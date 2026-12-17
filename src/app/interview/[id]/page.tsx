@@ -29,6 +29,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
     <InterviewRunner
       interviewId={interview.id}
       plannedQuestions={interview.plannedQuestions}
+      isRetry={Boolean(interview.retryOfTurnId)}
       turn={{
         id: current.id,
         text: current.questionText,

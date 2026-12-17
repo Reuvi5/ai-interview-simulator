@@ -146,3 +146,9 @@ ALTER TABLE reports ADD COLUMN IF NOT EXISTS summary text;
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS strengths jsonb NOT NULL DEFAULT '[]'::jsonb;
 -- One sentence the candidate said, and a stronger way to say it.
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS rephrase jsonb;
+
+-- A retry re-asks one earlier question as its own one-question interview.
+-- It points at the answer it retries, and its report compares the two.
+ALTER TABLE interviews ADD COLUMN IF NOT EXISTS retry_of_turn_id uuid REFERENCES turns(id) ON DELETE SET NULL;
+
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS comparison jsonb;

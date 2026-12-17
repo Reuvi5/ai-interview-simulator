@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { MeasureTile } from "./MeasureTile";
-import type { AnswerFeedbackRow, ReportPayload, ReportTurn } from "@/lib/types";
+import type {
+  AnswerFeedbackRow,
+  Comparison,
+  ReportPayload,
+  ReportTurn,
+  RetryOf,
+} from "@/lib/types";
 
 const POLL_MS = 2500;
 const GIVE_UP_MS = 150_000;
@@ -18,6 +25,8 @@ export type ReportMeta = {
   failureReason: string | null;
   isOwner: boolean;
   ownerEmail?: string;
+  /** A retry of one earlier question, compared against the first attempt. */
+  isRetry?: boolean;
 };
 
 export function ReportView({ initial, meta }: { initial: ReportPayload; meta: ReportMeta }) {
@@ -104,10 +113,27 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="h1">Your report</h1>
+        <h1 className="h1">{meta.isRetry ? "Your retry" : "Your report"}</h1>
+        {meta.isRetry && data.retryOf && (
+          <p className="mt-2 text-[1.0625rem] leading-relaxed text-ink">
+            &ldquo;{data.retryOf.question}&rdquo;
+          </p>
+        )}
         <p className="mt-1.5 text-ink-soft">
-          {meta.targetRole ?? "No role given"}. {meta.lengthLabel} interview.{" "}
+          {meta.targetRole ?? "No role given"}.{" "}
+          {meta.isRetry ? "One-question retry" : `${meta.lengthLabel} interview`}.{" "}
           {formatDate(meta.startedAt)}.
+          {meta.isRetry && data.retryOf && (
+            <>
+              {" "}
+              <Link
+                href={`/report/${data.retryOf.interviewId}`}
+                className="text-accent underline-offset-4 hover:underline"
+              >
+                See the original report
+              </Link>
+            </>
+          )}
           {meta.status !== "completed" && (
             <span className="ml-1.5 pill bg-raised text-ink-soft align-middle">
               {meta.statusLabel}
@@ -221,6 +247,14 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         <ScoreCard score={score} summary={data.report?.summary ?? null} />
       )}
 
+      {status === "ready" && meta.isRetry && data.retryOf && reviewed[0] && (
+        <ComparisonCard
+          before={data.retryOf}
+          after={feedbackByTurn.get(reviewed[0].id)!}
+          comparison={data.report?.comparison ?? null}
+        />
+      )}
+
       {status === "ready" && strengths.length > 0 && (
         <Collapsible
           id="strengths"
@@ -288,7 +322,13 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
 
       {status === "ready" &&
         reviewed.map((turn) => (
-          <AnswerCard key={turn.id} turn={turn} feedback={feedbackByTurn.get(turn.id)!} />
+          <AnswerCard
+            key={turn.id}
+            turn={turn}
+            feedback={feedbackByTurn.get(turn.id)!}
+            interviewId={meta.interviewId}
+            canRetry={meta.isOwner}
+          />
         ))}
 
       {status === "ready" && reviewed.length > 0 && meta.isOwner && (
@@ -309,7 +349,17 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   );
 }
 
-function AnswerCard({ turn, feedback }: { turn: ReportTurn; feedback: AnswerFeedbackRow }) {
+function AnswerCard({
+  turn,
+  feedback,
+  interviewId,
+  canRetry,
+}: {
+  turn: ReportTurn;
+  feedback: AnswerFeedbackRow;
+  interviewId: string;
+  canRetry: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
 
@@ -335,6 +385,7 @@ function AnswerCard({ turn, feedback }: { turn: ReportTurn; feedback: AnswerFeed
 
       {open && (
         <div className="border-t border-line p-5">
+          {canRetry && <RetryButton interviewId={interviewId} turnId={turn.id} />}
           <p className="text-[0.9375rem] leading-relaxed">{feedback.note}</p>
 
           {feedback.quote && (
@@ -487,6 +538,229 @@ function RephraseCard({
         <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-ink-soft">{rephrase.why}</p>
       )}
     </Collapsible>
+  );
+}
+
+/** Starts a one-question retry of this answer and goes straight to it. */
+function RetryButton({ interviewId, turnId }: { interviewId: string; turnId: string }) {
+  const router = useRouter();
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    setStarting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/interviews/${interviewId}/retry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ turnId }),
+      });
+      const body = (await res.json()) as { interviewId?: string; error?: string };
+      if (!res.ok || !body.interviewId) {
+        setError(body.error ?? "Couldn't start the retry. Please try again.");
+        setStarting(false);
+        return;
+      }
+      router.push(`/interview/${body.interviewId}`);
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again.");
+      setStarting(false);
+    }
+  }
+
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/25 bg-accent-soft px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-[0.9375rem] font-semibold text-accent-ink">Want another shot?</p>
+        <p className="text-[0.8125rem] text-ink-soft">
+          Answer just this question again and see how it compares.
+        </p>
+        {error && (
+          <p role="alert" className="mt-1 text-[0.8125rem] text-flag">
+            {error}
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={start}
+        disabled={starting}
+        className="btn btn-primary px-3.5 py-2 text-[0.875rem]"
+      >
+        <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
+          <path
+            d="M4 10a6 6 0 1 0 1.8-4.3M4 4v3.5h3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {starting ? "Starting…" : "Try this question again"}
+      </button>
+    </div>
+  );
+}
+
+type Trend = "better" | "worse" | "same";
+
+/** How far an answer length sits outside the 30 sec to 2 min range. 0 means inside it. */
+function lengthMiss(ms: number | null): number | null {
+  if (ms === null) return null;
+  if (ms < 30_000) return 30_000 - ms;
+  if (ms > 120_000) return ms - 120_000;
+  return 0;
+}
+
+function trend(before: number | null, after: number | null, tolerance: number): Trend | null {
+  if (before === null || after === null) return null;
+  if (Math.abs(before - after) <= tolerance) return "same";
+  return after < before ? "better" : "worse";
+}
+
+const TREND_STYLE: Record<Trend, { text: string; label: string }> = {
+  better: { text: "text-ok", label: "Better" },
+  worse: { text: "text-flag", label: "Room to improve" },
+  same: { text: "text-ink-faint", label: "About the same" },
+};
+
+/** On a retry: the new answer next to the first attempt. */
+function ComparisonCard({
+  before,
+  after,
+  comparison,
+}: {
+  before: RetryOf;
+  after: AnswerFeedbackRow;
+  comparison: Comparison | null;
+}) {
+  const prev = before.feedback;
+  const beforeFiller = prev?.fillerPerMin ?? null;
+  const beforeLength = prev?.answerLengthMs ?? before.answerLengthMs;
+  const beforeStart = prev?.timeToStartMs ?? before.timeToStartMs;
+
+  const rows: { name: string; before: string; after: string; trend: Trend | null }[] = [
+    {
+      name: "Filler words",
+      before: beforeFiller === null ? "--" : `${beforeFiller.toFixed(1)}/min`,
+      after: after.fillerPerMin === null ? "--" : `${after.fillerPerMin.toFixed(1)}/min`,
+      trend: trend(beforeFiller, after.fillerPerMin, 0.5),
+    },
+    {
+      name: "Answer length",
+      before: clock(beforeLength),
+      after: clock(after.answerLengthMs),
+      trend: trend(lengthMiss(beforeLength), lengthMiss(after.answerLengthMs), 5_000),
+    },
+    {
+      name: "Time to start",
+      before: beforeStart === null ? "--" : `${(beforeStart / 1000).toFixed(1)} sec`,
+      after: after.timeToStartMs === null ? "--" : `${(after.timeToStartMs / 1000).toFixed(1)} sec`,
+      trend: trend(beforeStart, after.timeToStartMs, 1_000),
+    },
+    {
+      name: "Rambling",
+      before: prev ? (prev.rambling ? "Yes" : "No") : "--",
+      after: after.rambling ? "Yes" : "No",
+      trend: prev ? trend(prev.rambling ? 1 : 0, after.rambling ? 1 : 0, 0) : null,
+    },
+  ];
+
+  return (
+    <section
+      className="card overflow-hidden border-l-[3px] border-l-accent"
+      aria-labelledby="compare"
+    >
+      <div className="p-5 sm:p-6">
+        <h2 id="compare" className="h2">
+          Compared with your first try
+        </h2>
+        {comparison?.summary && (
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
+            {comparison.summary}
+          </p>
+        )}
+
+        {comparison && comparison.improved.length > 0 && (
+          <div className="mt-4">
+            <p className="text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
+              Better this time
+            </p>
+            <ul className="mt-2 space-y-2">
+              {comparison.improved.map((item, i) => (
+                <li key={`${i}-${item}`} className="flex gap-2.5 text-[0.9375rem] leading-relaxed">
+                  <svg viewBox="0 0 20 20" className="mt-1 size-4 shrink-0 text-ok" aria-hidden>
+                    <path
+                      d="M10 15V5M5.5 9.5L10 5l4.5 4.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {comparison?.stillToWorkOn && (
+          <p className="mt-4 rounded-lg bg-raised px-3.5 py-3 text-[0.9375rem] leading-relaxed">
+            {comparison.stillToWorkOn}
+          </p>
+        )}
+      </div>
+
+      <table className="w-full border-t border-line text-[0.875rem]">
+        <thead>
+          <tr className="bg-raised text-left text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
+            <th scope="col" className="px-5 py-2.5 font-semibold sm:px-6">
+              Stat
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+              First try
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+              This try
+            </th>
+            <th
+              scope="col"
+              className="hidden px-5 py-2.5 text-right font-semibold sm:table-cell sm:px-6"
+            >
+              Change
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name} className="border-t border-line">
+              <th scope="row" className="px-5 py-3 text-left font-medium sm:px-6">
+                {row.name}
+              </th>
+              <td className="px-3 py-3 text-right text-ink-soft tabular-nums">{row.before}</td>
+              <td
+                className={`px-3 py-3 text-right font-semibold tabular-nums ${
+                  row.trend ? TREND_STYLE[row.trend].text : ""
+                }`}
+              >
+                {row.after}
+              </td>
+              <td
+                className={`hidden px-5 py-3 text-right text-[0.8125rem] sm:table-cell sm:px-6 ${
+                  row.trend ? TREND_STYLE[row.trend].text : "text-ink-faint"
+                }`}
+              >
+                {row.trend ? TREND_STYLE[row.trend].label : "--"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

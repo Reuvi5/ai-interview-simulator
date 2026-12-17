@@ -39,7 +39,10 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           meta={{
             interviewId: interview.id,
             targetRole: interview.targetRole,
-            lengthLabel: LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey,
+            lengthLabel: interview.retryOfTurnId
+              ? "Retry"
+              : (LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey),
+            isRetry: Boolean(interview.retryOfTurnId),
             startedAt: interview.startedAt,
             status: interview.status,
             statusLabel: STATUS_LABEL[interview.status],

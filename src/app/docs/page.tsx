@@ -140,6 +140,13 @@ export default async function DocsPage() {
                 </Bullet>
               </ul>
               <p className="mt-3">
+                <strong className="font-semibold">Retry a question.</strong> Open any answer and
+                click <strong className="font-semibold">Try this question again</strong> to answer
+                just that question once more, with no follow-ups. The retry gets its own report
+                with a side-by-side comparison: what got better, what to work on next, and how
+                your stats changed since the first try.
+              </p>
+              <p className="mt-3">
                 At the bottom, you can rate the report from 1 to 5 and leave a comment. This helps
                 the team improve the feedback.
               </p>
@@ -210,12 +217,16 @@ export default async function DocsPage() {
               </p>
             </Section>
 
-            <Section id="limits" title="Limits and browsers">
+            <Section id="limits" title="Limits">
               <ul className="space-y-2">
                 <Bullet>
                   <strong className="font-semibold">{env.dailyCap} interviews per day.</strong> The
                   limit resets at midnight {env.timezone.replace("_", " ")}. Interviews that fail
                   don&rsquo;t count. Team and instructor accounts have no limit.
+                </Bullet>
+                <Bullet>
+                  <strong className="font-semibold">{env.dailyRetryCap} retries per day.</strong>{" "}
+                  Retrying a single question doesn&rsquo;t count toward your interview limit.
                 </Bullet>
                 <Bullet>
                   <strong className="font-semibold">Behavioral questions only</strong>, in English.

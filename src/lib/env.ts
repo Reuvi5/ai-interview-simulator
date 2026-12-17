@@ -55,6 +55,8 @@ export const env = {
   instructorEmails: emailList("INSTRUCTOR_EMAILS"),
 
   dailyCap: num("DAILY_INTERVIEW_CAP", 5),
+  /** Retries of a single question are tracked separately from full interviews. */
+  dailyRetryCap: num("DAILY_RETRY_CAP", 10),
   timezone: str("APP_TIMEZONE", "America/New_York"),
   dailyBudgetUsd: num("DAILY_GLOBAL_BUDGET_USD", 25),
 };

@@ -29,6 +29,8 @@ export type Interview = {
   startedAt: string;
   endedAt: string | null;
   deletedByUser: boolean;
+  /** Set when this is a retry of one earlier answer: that answer's turn id. */
+  retryOfTurnId: string | null;
 };
 
 export type Turn = {
@@ -64,6 +66,8 @@ export type ReportRow = {
   summary: string | null;
   strengths: { text: string; answerLabel: string | null }[];
   rephrase: { original: string; improved: string; why: string; answerLabel: string | null } | null;
+  /** Only on a retry: how this attempt compares with the first one. */
+  comparison: Comparison | null;
   error: string | null;
   attempts: number;
   readyAt: string | null;
@@ -108,8 +112,22 @@ export type ReportTurn = {
   answered: boolean;
 };
 
+export type Comparison = { summary: string; improved: string[]; stillToWorkOn: string };
+
+/** The earlier answer a retry is compared against. */
+export type RetryOf = {
+  interviewId: string;
+  turnId: string;
+  question: string;
+  transcript: string;
+  answerLengthMs: number | null;
+  timeToStartMs: number | null;
+  feedback: AnswerFeedbackRow | null;
+};
+
 export type ReportPayload = {
   report: ReportRow | null;
+  retryOf: RetryOf | null;
   rating: { score: number; comment: string | null } | null;
   answers: AnswerFeedbackRow[];
   turns: ReportTurn[];

@@ -42,10 +42,13 @@ export function InterviewRunner({
   interviewId,
   plannedQuestions,
   turn: initialTurn,
+  isRetry = false,
 }: {
   interviewId: string;
   plannedQuestions: number;
   turn: RunnerTurn;
+  /** A retry of one earlier question: a single answer, no follow-ups. */
+  isRetry?: boolean;
 }) {
   const router = useRouter();
 
@@ -519,13 +522,13 @@ export function InterviewRunner({
       <header className="flex flex-wrap items-center justify-between gap-3 py-4">
         <div className="flex items-baseline gap-2.5">
           <span className="text-[0.9375rem] font-semibold">
-            Question {turn.mainNumber} of {plannedQuestions}
+            {isRetry ? "Retrying a question" : `Question ${turn.mainNumber} of ${plannedQuestions}`}
           </span>
           {turn.followupNumber > 0 && (
             <span className="pill bg-raised text-ink-soft">Follow-up {turn.followupNumber}</span>
           )}
         </div>
-        <div className="flex items-center gap-1" aria-hidden>
+        <div className={`flex items-center gap-1 ${isRetry ? "hidden" : ""}`} aria-hidden>
           {Array.from({ length: plannedQuestions }, (_, i) => (
             <span
               key={i}
