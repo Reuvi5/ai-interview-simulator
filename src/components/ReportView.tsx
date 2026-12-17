@@ -224,6 +224,7 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
       {status === "ready" && strengths.length > 0 && (
         <Collapsible
           id="strengths"
+          tone="ok"
           title="What you did well"
           hint={strengths.length === 1 ? "1 strength" : `${strengths.length} strengths`}
         >
@@ -259,6 +260,7 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
       {status === "ready" && fixes.length > 0 && (
         <Collapsible
           id="fixes"
+          tone="teal"
           title="Next steps"
           hint={`${fixes.length === 1 ? "1 thing" : `${fixes.length} things`} to try next time`}
         >
@@ -455,6 +457,7 @@ function RephraseCard({
   return (
     <Collapsible
       id="rephrase"
+      tone="violet"
       title="Try saying it this way"
       hint="One sentence from your interview, said a stronger way"
     >
@@ -488,28 +491,58 @@ function RephraseCard({
 }
 
 /** A report section that shows only its title until it's clicked open. */
+const TONES = {
+  ok: { stripe: "border-l-ok", icon: "bg-ok-soft text-ok", path: "M4 10.5l4 4 8-9" },
+  teal: { stripe: "border-l-teal", icon: "bg-teal-soft text-teal", path: "M5 15L15 5M8 5h7v7" },
+  violet: {
+    stripe: "border-l-violet",
+    icon: "bg-violet-soft text-violet",
+    path: "M4 6h12M4 10h8M4 14h10",
+  },
+} as const;
+
 function Collapsible({
   id,
+  tone,
   title,
   hint,
   children,
 }: {
   id: string;
+  tone: keyof typeof TONES;
   title: string;
   hint?: string;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="card overflow-hidden" aria-labelledby={id}>
+    <section
+      className={`card overflow-hidden border-l-[3px] ${TONES[tone].stripe}`}
+      aria-labelledby={id}
+    >
       <h2 id={id} className="h2">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={`${id}-body`}
-          className="flex w-full items-center gap-3 p-5 text-left hover:bg-raised sm:px-6"
+          className="flex w-full items-center gap-3.5 p-5 text-left hover:bg-raised sm:px-6"
         >
+          <span
+            aria-hidden
+            className={`grid size-9 shrink-0 place-items-center rounded-md ${TONES[tone].icon}`}
+          >
+            <svg viewBox="0 0 20 20" className="size-[18px]">
+              <path
+                d={TONES[tone].path}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block">{title}</span>
             {hint && (
@@ -549,21 +582,24 @@ function Chevron({ open }: { open: boolean }) {
 
 function ScoreCard({ score, summary }: { score: number; summary: string | null }) {
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="score">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+    <section
+      className="brand-band rounded-[8px] p-6 shadow-lg shadow-[#0b1a3a]/15 sm:p-7"
+      aria-labelledby="score"
+    >
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
         <ScoreRing score={score} />
         <div className="min-w-0">
           <h2
             id="score"
-            className="text-[0.8125rem] font-semibold tracking-wide text-ink-faint uppercase"
+            className="text-[0.75rem] font-semibold tracking-[0.08em] text-white/60 uppercase"
           >
             Your score
           </h2>
-          <p className="mt-1 text-[1.375rem] leading-tight font-[620] tracking-[-0.015em]">
+          <p className="mt-1 text-[1.625rem] leading-tight font-[700] tracking-[-0.02em] text-white">
             {scoreHeadline(score)}
           </p>
           {summary && (
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{summary}</p>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/75">{summary}</p>
           )}
         </div>
       </div>
@@ -577,23 +613,25 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div className="relative size-28 shrink-0" role="img" aria-label={`${score} out of 10`}>
       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-raised" />
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" className="stroke-white/15" />
         <circle
           cx="50"
           cy="50"
           r={r}
           fill="none"
-          strokeWidth="9"
+          strokeWidth="8"
           strokeLinecap="round"
-          className="stroke-accent"
+          className="stroke-[#6ee7b7]"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - score / 10)}
         />
       </svg>
       <span className="absolute inset-0 grid place-items-center" aria-hidden>
         <span className="flex items-baseline">
-          <span className="text-[2.25rem] leading-none font-[650] tabular-nums">{score}</span>
-          <span className="ml-0.5 text-[0.9375rem] font-medium text-ink-faint">/10</span>
+          <span className="text-[2.375rem] leading-none font-[750] text-white tabular-nums">
+            {score}
+          </span>
+          <span className="ml-0.5 text-[0.9375rem] font-medium text-white/55">/10</span>
         </span>
       </span>
     </div>

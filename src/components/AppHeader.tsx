@@ -26,10 +26,10 @@ export function AppHeader({ user, active }: Props) {
     .join("");
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-page/85 backdrop-blur-md">
+    <header className="brand-band sticky top-0 z-20">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/new" className="shrink-0" aria-label="Interview Simulator home">
-          <BrandLock size={26} />
+          <BrandLock size={26} onBrand />
         </Link>
 
         <nav className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:mx-0 sm:w-auto">
@@ -40,8 +40,8 @@ export function AppHeader({ user, active }: Props) {
               aria-current={active === item.key ? "page" : undefined}
               className={`rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors ${
                 active === item.key
-                  ? "bg-accent-soft font-semibold text-accent-ink"
-                  : "text-ink-soft hover:bg-raised hover:text-ink"
+                  ? "bg-white/12 font-semibold text-white"
+                  : "text-white/70 hover:bg-white/8 hover:text-white"
               }`}
             >
               {item.label}
@@ -51,23 +51,26 @@ export function AppHeader({ user, active }: Props) {
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5">
           {isStaff(user.role) && (
-            <span className="pill hidden bg-accent-soft text-accent-ink sm:inline-flex">
+            <span className="pill hidden bg-white/12 text-white sm:inline-flex">
               {roleLabel(user.role)}
             </span>
           )}
           <span
-            className="grid size-7 place-items-center rounded-full bg-raised text-[0.6875rem] font-semibold text-ink-soft"
+            className="grid size-7 place-items-center rounded-full bg-white/15 text-[0.6875rem] font-semibold text-white"
             title={user.email}
             aria-hidden
           >
             {initials}
           </span>
-          <span className="hidden max-w-[11rem] truncate text-sm text-ink-soft sm:inline">
+          <span className="hidden max-w-[11rem] truncate text-sm text-white/75 sm:inline">
             {user.name}
           </span>
-          <ThemeToggle />
+          <ThemeToggle className="text-white/75 hover:!bg-white/10 hover:!text-white" />
           <form action={endSession}>
-            <button type="submit" className="btn btn-ghost px-2.5 py-1.5 text-sm">
+            <button
+              type="submit"
+              className="btn btn-ghost px-2.5 py-1.5 text-sm text-white/75 hover:!bg-white/10 hover:!text-white"
+            >
               Sign out
             </button>
           </form>

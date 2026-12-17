@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
-import { BrandLock } from "@/components/Brand";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { PublicHeader } from "@/components/PublicHeader";
 import { currentUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 
@@ -25,22 +24,9 @@ export default async function DocsPage() {
 
   return (
     <>
-      {user && <AppHeader user={user} active="docs" />}
+      {user ? <AppHeader user={user} active="docs" /> : <PublicHeader signInButton />}
       <div className="mx-auto max-w-4xl px-5 py-6 sm:px-6">
-        {!user && (
-          <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-            <Link href="/">
-              <BrandLock />
-            </Link>
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <Link href="/" className="btn btn-secondary">
-                Sign in
-              </Link>
-            </div>
-          </header>
-        )}
-        {user && <div className="h-4" />}
+        <div className="h-6" />
 
         <div className="lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
           <nav className="mb-8 lg:sticky lg:top-6 lg:mb-0 lg:self-start" aria-label="On this page">
@@ -83,8 +69,9 @@ export default async function DocsPage() {
                 notice about how your recordings are used.
               </Step>
               <Step n={2} title="Set up">
-                Optionally enter the job you&rsquo;re preparing for, like &ldquo;Software
-                intern,&rdquo; and the questions will be tailored to it. Pick Short (3 questions) or
+                Optionally pick a field and a position level, and type a job title or details, like
+                &ldquo;Frontend intern at a startup.&rdquo; The questions will be tailored to what
+                you choose. Pick Short (3 questions) or
                 Standard (5 questions), then test your microphone. You can start once it picks up
                 your voice.
               </Step>
