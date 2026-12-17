@@ -9,7 +9,15 @@ import {
 } from "@/lib/interviews";
 import { planQuestions } from "@/lib/interviewer";
 import { resetDescription } from "@/lib/time";
-import { LENGTHS, type LengthKey } from "@/lib/types";
+import {
+  DEFAULT_FOLLOWUPS,
+  isPreset,
+  LENGTHS,
+  MAX_FOLLOWUPS,
+  MAX_QUESTIONS,
+  MIN_QUESTIONS,
+  type LengthKey,
+} from "@/lib/types";
 
 export const maxDuration = 45;
 
@@ -18,7 +26,7 @@ export async function POST(request: Request) {
   if (!user) return fail("You are not signed in.", 401);
   if (!user.noticeAccepted) return fail("You have not accepted the recording notice.", 403);
 
-  let body: { targetRole?: unknown; length?: unknown };
+  let body: { targetRole?: unknown; length?: unknown; questions?: unknown; followUps?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -26,8 +34,26 @@ export async function POST(request: Request) {
   }
 
   const lengthKey = String(body.length ?? "") as LengthKey;
-  if (!LENGTHS[lengthKey]) {
-    return fail("Choose a Short or Standard interview.", 400);
+  let questionCount: number;
+  let maxFollowups: number;
+  if (isPreset(lengthKey)) {
+    questionCount = LENGTHS[lengthKey].questions;
+    maxFollowups = LENGTHS[lengthKey].followUps;
+  } else if (lengthKey === "custom") {
+    questionCount = Number(body.questions);
+    maxFollowups = body.followUps === undefined ? DEFAULT_FOLLOWUPS : Number(body.followUps);
+    if (
+      !Number.isInteger(questionCount) ||
+      questionCount < MIN_QUESTIONS ||
+      questionCount > MAX_QUESTIONS
+    ) {
+      return fail(`Choose between ${MIN_QUESTIONS} and ${MAX_QUESTIONS} questions.`, 400);
+    }
+    if (!Number.isInteger(maxFollowups) || maxFollowups < 0 || maxFollowups > MAX_FOLLOWUPS) {
+      return fail(`Choose between 0 and ${MAX_FOLLOWUPS} follow-ups per question.`, 400);
+    }
+  } else {
+    return fail("Choose a length for the interview.", 400);
   }
 
   const rawRole = typeof body.targetRole === "string" ? body.targetRole.trim() : "";
@@ -55,6 +81,8 @@ export async function POST(request: Request) {
       accountId: user.accountId,
       targetRole,
       lengthKey,
+      questions: questionCount,
+      maxFollowups,
     });
     interviewId = interview.id;
 
@@ -62,7 +90,7 @@ export async function POST(request: Request) {
       planQuestions({
         interviewId: interview.id,
         targetRole,
-        count: LENGTHS[lengthKey].questions,
+        count: questionCount,
       }),
     );
     const firstTurn = await startFirstTurn(interview.id, questions);

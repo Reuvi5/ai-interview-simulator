@@ -83,12 +83,12 @@ const MOVE_SCHEMA = {
 } as const;
 
 /**
- * I3: after each main answer the interviewer asks one or two follow-ups that
- * refer to something specific the candidate said.
+ * I3: after each main answer the interviewer asks follow-ups that refer to
+ * something specific the candidate said, up to the number the user chose.
  *
- * The count is enforced here rather than left to the model: the first
- * follow-up is mandatory, a third is impossible, and only the second is the
- * model's choice.
+ * The count is enforced here rather than left to the model: with a limit of at
+ * least one, the first follow-up is mandatory, any beyond the limit are
+ * impossible, and the ones in between are the model's choice.
  */
 export async function nextMove(args: {
   interviewId: string;
@@ -97,8 +97,9 @@ export async function nextMove(args: {
   mainQuestion: string;
   exchanges: { question: string; answer: string }[];
   followUpsAsked: number;
+  maxFollowups: number;
 }): Promise<NextMove> {
-  if (args.followUpsAsked >= 2) return { action: "move_on" };
+  if (args.followUpsAsked >= args.maxFollowups) return { action: "move_on" };
 
   const mustFollowUp = args.followUpsAsked === 0;
   const transcript = args.exchanges
@@ -106,7 +107,7 @@ export async function nextMove(args: {
     .join("\n\n");
 
   const result = await chatJson<{ action: string; question: string; refers_to: string }>({
-    step: args.followUpsAsked === 0 ? "follow_up_1" : "follow_up_2",
+    step: `follow_up_${args.followUpsAsked + 1}`,
     interviewId: args.interviewId,
     turnId: args.turnId,
     system: PERSONA,

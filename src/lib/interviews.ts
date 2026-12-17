@@ -2,7 +2,6 @@ import { rowsOf, withDb } from "./db";
 import { env } from "./env";
 import { appDay } from "./time";
 import {
-  LENGTHS,
   type Interview,
   type InterviewStatus,
   type LengthKey,
@@ -18,6 +17,7 @@ type InterviewRow = {
   target_role: string | null;
   length_key: string;
   planned_questions: number;
+  max_followups?: number | null;
   status: string;
   failure_reason: string | null;
   started_at: string;
@@ -35,6 +35,7 @@ function toInterview(r: InterviewRow): Interview {
     targetRole: r.target_role,
     lengthKey: r.length_key as LengthKey,
     plannedQuestions: r.planned_questions,
+    maxFollowups: r.max_followups ?? 2,
     status: r.status as InterviewStatus,
     failureReason: r.failure_reason,
     startedAt: new Date(r.started_at).toISOString(),
@@ -133,16 +134,19 @@ export async function createInterviewShell(args: {
   accountId: string;
   targetRole: string | null;
   lengthKey: LengthKey;
+  questions: number;
+  maxFollowups: number;
   /** For a retry: the answer being retried. A retry is always one question. */
   retryOfTurnId?: string | null;
 }): Promise<Interview> {
   const retryOf = args.retryOfTurnId ?? null;
-  const planned = retryOf ? 1 : LENGTHS[args.lengthKey].questions;
+  const planned = retryOf ? 1 : args.questions;
+  const followUps = retryOf ? 0 : args.maxFollowups;
   const rows = await rowsOf<InterviewRow[]>(
-    (s) => s`INSERT INTO interviews (owner_id, target_role, length_key, planned_questions, started_day,
-                                     retry_of_turn_id)
+    (s) => s`INSERT INTO interviews (owner_id, target_role, length_key, planned_questions,
+                                     max_followups, started_day, retry_of_turn_id)
              VALUES (${args.accountId}, ${args.targetRole}, ${args.lengthKey}, ${planned},
-                     ${appDay()}::date, ${retryOf})
+                     ${followUps}, ${appDay()}::date, ${retryOf})
              RETURNING *`,
   );
   return toInterview(rows[0]);

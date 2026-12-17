@@ -108,6 +108,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         mainQuestion: block[0]?.questionText ?? current.questionText,
         exchanges,
         followUpsAsked,
+        maxFollowups: interview.maxFollowups,
       }),
     );
 

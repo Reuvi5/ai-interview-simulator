@@ -152,3 +152,5 @@ ALTER TABLE reports ADD COLUMN IF NOT EXISTS rephrase jsonb;
 ALTER TABLE interviews ADD COLUMN IF NOT EXISTS retry_of_turn_id uuid REFERENCES turns(id) ON DELETE SET NULL;
 
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS comparison jsonb;
+
+ALTER TABLE interviews ADD COLUMN IF NOT EXISTS max_followups int NOT NULL DEFAULT 2;

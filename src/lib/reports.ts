@@ -209,7 +209,9 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
         timeToStartMs: t.timeToStartMs,
       })),
       // A retry is one answer, so it gets a focused report rather than three fixes.
-      requireThreeFixes: interview.status === "completed" && !interview.retryOfTurnId,
+      // Short custom interviews may have fewer than three answers to draw fixes from.
+      requireThreeFixes:
+        interview.status === "completed" && !interview.retryOfTurnId && usable.length >= 3,
       previous:
         previous && previous.transcript
           ? {

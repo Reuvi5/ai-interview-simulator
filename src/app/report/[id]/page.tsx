@@ -4,7 +4,7 @@ import { ReportView } from "@/components/ReportView";
 import { requireUser } from "@/lib/guards";
 import { getInterviewFor } from "@/lib/interviews";
 import { reportPayload } from "@/lib/reports";
-import { LENGTHS, STATUS_LABEL } from "@/lib/types";
+import { lengthLabel, STATUS_LABEL } from "@/lib/types";
 
 export const metadata = { title: "Feedback report" };
 export const dynamic = "force-dynamic";
@@ -34,9 +34,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           meta={{
             interviewId: interview.id,
             targetRole: interview.targetRole,
-            lengthLabel: interview.retryOfTurnId
-              ? "Retry"
-              : (LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey),
+            lengthLabel: lengthLabel(interview),
             isRetry: Boolean(interview.retryOfTurnId),
             startedAt: interview.startedAt,
             status: interview.status,

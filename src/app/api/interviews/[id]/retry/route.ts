@@ -38,6 +38,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     accountId: ctx.user.accountId,
     targetRole: ctx.interview.targetRole,
     lengthKey: ctx.interview.lengthKey,
+    questions: 1,
+    maxFollowups: 0,
     retryOfTurnId: turn.id,
   });
   await startFirstTurn(retry.id, [turn.questionText]);

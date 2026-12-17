@@ -3,7 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { detectCapabilities, type Capabilities } from "@/lib/browser";
-import { LENGTHS, type LengthKey } from "@/lib/types";
+import {
+  DEFAULT_FOLLOWUPS,
+  LENGTHS,
+  MAX_FOLLOWUPS,
+  MAX_QUESTIONS,
+  MIN_QUESTIONS,
+  type LengthKey,
+} from "@/lib/types";
 import { MicCheck } from "./MicCheck";
 import { Select } from "./Select";
 
@@ -30,6 +37,35 @@ const FIELDS = [
 const LEVELS = ["Internship", "Entry level", "Mid level", "Senior", "Manager or team lead"];
 
 /** Combines the two dropdowns and the typed details into one role description. */
+const LENGTH_OPTIONS: { key: LengthKey; label: string; blurb: string }[] = [
+  { key: "short", label: LENGTHS.short.label, blurb: LENGTHS.short.blurb },
+  { key: "standard", label: LENGTHS.standard.label, blurb: LENGTHS.standard.blurb },
+  { key: "custom", label: "Custom", blurb: "Choose your own mix" },
+];
+
+const QUESTION_OPTIONS = Array.from({ length: MAX_QUESTIONS - MIN_QUESTIONS + 1 }, (_, i) => {
+  const n = MIN_QUESTIONS + i;
+  return { value: String(n), label: `${n} question${n === 1 ? "" : "s"}` };
+});
+
+const FOLLOWUP_OPTIONS = Array.from({ length: MAX_FOLLOWUPS + 1 }, (_, n) => ({
+  value: String(n),
+  label: n === 0 ? "No follow-ups" : `Up to ${n} follow-up${n === 1 ? "" : "s"}`,
+}));
+
+/** What the user can expect, given how many questions and follow-ups they chose. */
+function lengthSummary(questions: number, followUps: number): string {
+  if (followUps === 0) {
+    return `You'll answer ${questions} question${questions === 1 ? "" : "s"}, with no follow-ups.`;
+  }
+  const min = questions * 2;
+  const max = questions * (1 + followUps);
+  const each =
+    followUps === 1 ? "one follow-up" : `between 1 and ${followUps} follow-ups`;
+  const total = min === max ? `${min} answers` : `about ${min} to ${max} answers`;
+  return `Each question gets ${each} based on what you say, so expect ${total} in total.`;
+}
+
 function describeRole(field: string, level: string, details: string): string {
   return [level, field, details.trim()].filter(Boolean).join(", ");
 }
@@ -48,6 +84,10 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
   const [level, setLevel] = useState("");
   const [role, setRole] = useState("");
   const [length, setLength] = useState<LengthKey>("short");
+  const [customQuestions, setCustomQuestions] = useState("4");
+  const [customFollowUps, setCustomFollowUps] = useState(String(DEFAULT_FOLLOWUPS));
+  const questions = length === "custom" ? Number(customQuestions) : LENGTHS[length].questions;
+  const followUps = length === "custom" ? Number(customFollowUps) : LENGTHS[length].followUps;
   const [micReady, setMicReady] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +104,11 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetRole: describeRole(field, level, role), length }),
+        body: JSON.stringify({
+          targetRole: describeRole(field, level, role),
+          length,
+          ...(length === "custom" ? { questions, followUps } : {}),
+        }),
       });
       const data = (await res.json()) as {
         interviewId?: string;
@@ -189,9 +233,9 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
 
           <fieldset disabled={blocked}>
             <legend className="label">Length</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(Object.keys(LENGTHS) as LengthKey[]).map((key) => {
-                const option = LENGTHS[key];
+            <div className="grid gap-3 sm:grid-cols-3">
+              {LENGTH_OPTIONS.map((option) => {
+                const key = option.key;
                 const selected = length === key;
                 return (
                   <label
@@ -218,9 +262,24 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
                 );
               })}
             </div>
+            {length === "custom" && (
+              <div className="mt-3 grid gap-3 rounded-xl border border-line bg-raised p-3.5 sm:grid-cols-2">
+                <Select
+                  label="Questions"
+                  value={customQuestions}
+                  onChange={setCustomQuestions}
+                  options={QUESTION_OPTIONS}
+                />
+                <Select
+                  label="Follow-ups per question"
+                  value={customFollowUps}
+                  onChange={setCustomFollowUps}
+                  options={FOLLOWUP_OPTIONS}
+                />
+              </div>
+            )}
             <p className="mt-2 text-[0.8125rem] text-ink-faint">
-              Most questions get one or two follow-ups, so expect about{" "}
-              {LENGTHS[length].questions * 2} to {LENGTHS[length].questions * 3} answers total.
+              {lengthSummary(questions, followUps)}
             </p>
           </fieldset>
 

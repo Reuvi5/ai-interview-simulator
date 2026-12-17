@@ -4,7 +4,7 @@ import { DeleteInterviewButton } from "@/components/DeleteInterviewButton";
 import { StatusPill } from "@/components/StatusPill";
 import { requireUser } from "@/lib/guards";
 import { closeStaleInterviews, listMyInterviews } from "@/lib/interviews";
-import { LENGTHS } from "@/lib/types";
+import { lengthLabel } from "@/lib/types";
 
 export const metadata = { title: "History" };
 export const dynamic = "force-dynamic";
@@ -71,9 +71,7 @@ export default async function HistoryPage({
                     month: "short",
                     day: "numeric",
                   });
-                  const length = interview.retryOfTurnId
-                    ? "Retry"
-                    : (LENGTHS[interview.lengthKey]?.label ?? interview.lengthKey);
+                  const length = lengthLabel(interview);
                   const role = interview.targetRole ?? "No role given";
                   return (
                     <li

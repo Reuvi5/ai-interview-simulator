@@ -71,7 +71,8 @@ export default async function DocsPage() {
                 Optionally pick a field and a position level, and type a job title or details, like
                 &ldquo;Frontend intern at a startup.&rdquo; The questions will be tailored to what
                 you choose. Pick Short (3 questions) or
-                Standard (5 questions), then test your microphone. You can start once it picks up
+                Standard (5 questions), or choose Custom to set your own number of questions (1 to
+                8) and follow-ups per question (none, or up to 3). Then test your microphone. You can start once it picks up
                 your voice.
               </Step>
               <Step n={3} title="Answer out loud">
@@ -82,9 +83,10 @@ export default async function DocsPage() {
                 it&rsquo;s distracting.
               </Step>
               <Step n={4} title="Answer follow-ups">
-                After each question, the interviewer usually asks one or two follow-ups about
-                something you mentioned. That means a Short interview is 3 questions but usually 6
-                to 9 answers in total.
+                After each question, the interviewer asks follow-ups about something you
+                mentioned, just like a real interviewer would. Short and Standard interviews get one
+                or two per question, so a Short interview is 3 questions but usually 6 to 9 answers
+                in total. With Custom, you decide how many.
               </Step>
               <Step n={5} title="Finish">
                 The interview ends after the last question, or you can click End interview at any

@@ -1,10 +1,38 @@
 
-export type LengthKey = "short" | "standard";
+export type LengthKey = "short" | "standard" | "custom";
+export type PresetKey = Exclude<LengthKey, "custom">;
 
-export const LENGTHS: Record<LengthKey, { label: string; questions: number; blurb: string }> = {
-  short: { label: "Short", questions: 3, blurb: "3 questions" },
-  standard: { label: "Standard", questions: 5, blurb: "5 questions" },
+/** The ready-made lengths. Custom lets the user pick both numbers. */
+export const LENGTHS: Record<
+  PresetKey,
+  { label: string; questions: number; followUps: number; blurb: string }
+> = {
+  short: { label: "Short", questions: 3, followUps: 2, blurb: "3 questions with follow-ups" },
+  standard: { label: "Standard", questions: 5, followUps: 2, blurb: "5 questions with follow-ups" },
 };
+
+export const MIN_QUESTIONS = 1;
+export const MAX_QUESTIONS = 8;
+/** Follow-ups per main question. The first is always asked when this is at least 1. */
+export const MAX_FOLLOWUPS = 3;
+export const DEFAULT_FOLLOWUPS = 2;
+
+export function isPreset(key: string): key is PresetKey {
+  return key === "short" || key === "standard";
+}
+
+/** How an interview's length reads in History and on the report. */
+export function lengthLabel(i: {
+  lengthKey: LengthKey;
+  plannedQuestions: number;
+  maxFollowups: number;
+  retryOfTurnId: string | null;
+}): string {
+  if (i.retryOfTurnId) return "Retry";
+  if (isPreset(i.lengthKey)) return LENGTHS[i.lengthKey].label;
+  const q = `${i.plannedQuestions} question${i.plannedQuestions === 1 ? "" : "s"}`;
+  return i.maxFollowups === 0 ? `${q}, no follow-ups` : q;
+}
 
 export type InterviewStatus = "in_progress" | "completed" | "ended_early" | "failed";
 
@@ -23,6 +51,8 @@ export type Interview = {
   targetRole: string | null;
   lengthKey: LengthKey;
   plannedQuestions: number;
+  /** Most follow-ups the interviewer may ask after each main question. */
+  maxFollowups: number;
   status: InterviewStatus;
   failureReason: string | null;
   startedAt: string;
