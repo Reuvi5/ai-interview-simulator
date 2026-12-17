@@ -6,7 +6,7 @@ import { env } from "./env";
  * Answer audio storage.
  *
  * P1/P2 require that audio is not publicly reachable and is readable only by
- * the owner, the team and the instructor. Audio is therefore never addressed
+ * the owner. Audio is therefore never addressed
  * directly by the browser: every playback goes through /api/audio/[turnId],
  * which checks who is asking first.
  *

@@ -48,7 +48,7 @@ export type AuthedInterview = { user: SessionUser; interview: Interview };
 
 /**
  * Loads an interview for a request, enforcing that a user can only ever reach
- * their own (P1). Team and Instructor accounts may read any interview.
+ * their own (P1).
  */
 export async function loadInterview(
   id: string,
@@ -60,7 +60,6 @@ export async function loadInterview(
   const interview = await getInterviewFor(id, {
     accountId: user.accountId,
     email: user.email,
-    role: user.role,
   });
   if (!interview) return fail("Interview not found.", 404);
   return { user, interview };
@@ -70,7 +69,7 @@ export function isResponse(x: unknown): x is NextResponse {
   return x instanceof NextResponse;
 }
 
-/** Only the owner may change an interview, even for staff accounts. */
+/** Only the owner may change an interview. */
 export function requireOwner(
   ctx: AuthedInterview,
 ): NextResponse | null {

@@ -1,7 +1,6 @@
 import { rowsOf, withDb } from "./db";
 import { env } from "./env";
 import { appDay } from "./time";
-import { isStaff, type Role } from "./roles";
 import {
   LENGTHS,
   type Interview,
@@ -93,12 +92,9 @@ function toTurn(r: TurnRow): Turn {
 // Daily cap (A3)
 // ---------------------------------------------------------------------------
 
-export type CapState = { used: number; cap: number; remaining: number; exempt: boolean };
+export type CapState = { used: number; cap: number; remaining: number };
 
-export async function capState(accountId: string, role: Role): Promise<CapState> {
-  if (isStaff(role)) {
-    return { used: 0, cap: env.dailyCap, remaining: env.dailyCap, exempt: true };
-  }
+export async function capState(accountId: string): Promise<CapState> {
   const rows = await rowsOf<{ n: number }[]>((s) => s`SELECT count(*)::int AS n FROM interviews
         WHERE owner_id = ${accountId} AND started_day = ${appDay()}::date AND status <> 'failed'
           AND retry_of_turn_id IS NULL`);
@@ -107,15 +103,11 @@ export async function capState(accountId: string, role: Role): Promise<CapState>
     used,
     cap: env.dailyCap,
     remaining: Math.max(0, env.dailyCap - used),
-    exempt: false,
   };
 }
 
 /** Retries left today. Retries don't use up the full-interview limit. */
-export async function retryCapState(accountId: string, role: Role): Promise<CapState> {
-  if (isStaff(role)) {
-    return { used: 0, cap: env.dailyRetryCap, remaining: env.dailyRetryCap, exempt: true };
-  }
+export async function retryCapState(accountId: string): Promise<CapState> {
   const rows = await rowsOf<{ n: number }[]>((s) => s`SELECT count(*)::int AS n FROM interviews
         WHERE owner_id = ${accountId} AND started_day = ${appDay()}::date AND status <> 'failed'
           AND retry_of_turn_id IS NOT NULL`);
@@ -124,7 +116,6 @@ export async function retryCapState(accountId: string, role: Role): Promise<CapS
     used,
     cap: env.dailyRetryCap,
     remaining: Math.max(0, env.dailyRetryCap - used),
-    exempt: false,
   };
 }
 
@@ -196,8 +187,8 @@ export async function getPlan(interviewId: string): Promise<string[]> {
 // ---------------------------------------------------------------------------
 
 /**
- * P1: a user can only ever reach their own interview. Team and Instructor
- * accounts can reach any interview, including ones a user deleted (T1).
+ * P1: a user can only ever reach their own interview, and not once they've
+ * deleted it.
  */
 export async function getInterviewFor(
   id: string,
@@ -211,7 +202,6 @@ export async function getInterviewFor(
   if (!row) return null;
   const interview = toInterview(row);
 
-  if (isStaff(viewer.role)) return interview;
   if (interview.ownerId !== viewer.accountId) return null;
   if (interview.deletedByUser) return null;
   return interview;
@@ -312,7 +302,7 @@ export async function markEnded(args: {
 
 /**
  * H3: delete takes the interview out of the user's History and nothing else.
- * The team and the instructor still see it, marked as deleted by the user.
+ * The row and its audio stay in the database, marked as deleted by the user.
  */
 export async function deleteForUser(interviewId: string, accountId: string): Promise<boolean> {
   const rows = await rowsOf<{ id: string }[]>(

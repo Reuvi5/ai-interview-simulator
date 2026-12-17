@@ -38,8 +38,8 @@ export default async function ConsentPage() {
           <li className="flex gap-3">
             <Dot />
             <span>
-              <strong className="font-semibold">The project team and instructor can see them.</strong>{" "}
-              They can listen to your audio and read your transcripts and reports, which they use to
+              <strong className="font-semibold">The people who run the app can see them.</strong>{" "}
+              We can listen to your audio and read your transcripts and reports, which we use to
               improve the app.
             </span>
           </li>
@@ -47,7 +47,7 @@ export default async function ConsentPage() {
             <Dot />
             <span>
               <strong className="font-semibold">Deleting only hides an interview from you.</strong>{" "}
-              It disappears from your History, but the team still has a copy.
+              It disappears from your History, but we still keep a copy.
             </span>
           </li>
         </ul>

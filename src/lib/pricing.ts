@@ -1,5 +1,5 @@
 /**
- * Cost estimates used for the Team view's "average AI cost per interview".
+ * Cost estimates for each logged AI call.
  *
  * These are published list prices at the time of writing, in US dollars.
  * The spec presents AI cost as if it were an exact figure, but it can only

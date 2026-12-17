@@ -25,8 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!turn) return fail("That question was not found.", 404);
   if (turn.answeredAt === null) return fail("You can only retry a question you answered.", 400);
 
-  const cap = await retryCapState(ctx.user.accountId, ctx.user.role);
-  if (!cap.exempt && cap.remaining <= 0) {
+  const cap = await retryCapState(ctx.user.accountId);
+  if (cap.remaining <= 0) {
     return fail(
       `You've used all ${cap.cap} retries for today. They reset at ${resetDescription()}.`,
       429,

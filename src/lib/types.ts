@@ -1,4 +1,3 @@
-import type { Role } from "./roles";
 
 export type LengthKey = "short" | "standard";
 
@@ -89,7 +88,7 @@ export type AnswerFeedbackRow = {
   startFlagged: boolean;
 };
 
-export type Viewer = { accountId: string; email: string; role: Role };
+export type Viewer = { accountId: string; email: string };
 
 /** The answer label used in the report and in the fixes that point at it. */
 export function turnLabel(t: Pick<Turn, "kind" | "mainNumber" | "followupNumber">): string {

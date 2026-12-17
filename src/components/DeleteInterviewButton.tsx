@@ -42,8 +42,8 @@ export function DeleteInterviewButton({ id, label }: { id: string; label: string
               {label}
             </p>
             <p className="mt-3 rounded-lg bg-flag-soft px-3.5 py-3 text-[0.875rem] leading-relaxed text-flag">
-              It&rsquo;ll be removed from your History, but it won&rsquo;t be erased. The team and
-              instructor will still be able to see it, including the audio, marked as deleted.
+              It&rsquo;ll be removed from your History, but it won&rsquo;t be erased. We keep a
+              copy, including the audio, marked as deleted.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" className="btn btn-secondary" onClick={() => setAsking(false)}>

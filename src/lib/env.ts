@@ -15,13 +15,6 @@ function num(name: string, fallback: number): number {
   return Number.isFinite(v) ? v : fallback;
 }
 
-function emailList(name: string): string[] {
-  return str(name)
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
-
 /**
  * Hosting providers name the Postgres connection string differently depending
  * on which integration created it - Vercel's Neon integration has used
@@ -50,9 +43,6 @@ export const env = {
   ttsModel: str("OPENAI_TTS_MODEL", "gpt-4o-mini-tts"),
   ttsFallbackModel: str("OPENAI_TTS_FALLBACK_MODEL", "tts-1"),
   ttsVoice: str("OPENAI_TTS_VOICE", "alloy"),
-
-  teamEmails: emailList("TEAM_EMAILS"),
-  instructorEmails: emailList("INSTRUCTOR_EMAILS"),
 
   dailyCap: num("DAILY_INTERVIEW_CAP", 5),
   /** Retries of a single question are tracked separately from full interviews. */

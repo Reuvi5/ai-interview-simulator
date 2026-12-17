@@ -13,11 +13,9 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
   const interview = await getInterviewFor(id, {
     accountId: user.accountId,
     email: user.email,
-    role: user.role,
   });
   if (!interview) notFound();
 
-  // Staff may read an interview but never drive someone else's.
   if (interview.ownerId !== user.accountId) redirect(`/report/${id}`);
   if (interview.status !== "in_progress") redirect(`/report/${id}`);
 

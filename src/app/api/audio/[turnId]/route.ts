@@ -5,7 +5,7 @@ import { getAudio } from "@/lib/storage";
 
 /**
  * P2: answer audio is never addressed directly by a browser. It is served
- * here, and only to the owner, the team and the instructor.
+ * here, and only to the owner.
  *
  * Range requests are honored because Safari will not play audio without them.
  */
@@ -21,7 +21,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ turn
   const interview = await getInterviewFor(found.interviewId, {
     accountId: user.accountId,
     email: user.email,
-    role: user.role,
   });
   if (!interview) return fail("That recording was not found.", 404);
 

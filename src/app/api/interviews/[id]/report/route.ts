@@ -39,7 +39,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const fresh = await getInterviewFor(id, {
     accountId: ctx.user.accountId,
     email: ctx.user.email,
-    role: ctx.user.role,
   });
   if (!fresh) return fail("That interview was not found.", 404);
 

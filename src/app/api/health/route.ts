@@ -22,7 +22,6 @@ export async function GET() {
     policy: {
       dailyInterviewCap: env.dailyCap,
       timezone: env.timezone,
-      staffEmailsConfigured: env.teamEmails.length + env.instructorEmails.length,
     },
     time: new Date().toISOString(),
   });

@@ -35,8 +35,8 @@ export default function TermsPage() {
 
       <Section title="Recording">
         <p>
-          Your voice and transcripts are recorded and can be read and heard by the project team and
-          the course instructor. You are shown this and asked to accept it before your first
+          Your voice and transcripts are recorded and can be read and heard by the people who run
+          the app. You are shown this and asked to accept it before your first
           interview. The{" "}
           <a className="underline underline-offset-4" href="/privacy">
             privacy page

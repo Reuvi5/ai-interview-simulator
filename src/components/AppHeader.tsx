@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { endSession } from "@/app/actions";
 import type { SessionUser } from "@/lib/auth";
-import { isStaff, roleLabel } from "@/lib/roles";
 import { BrandLock } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
 type Props = {
   user: SessionUser;
-  active?: "new" | "history" | "team" | "docs";
+  active?: "new" | "history" | "docs";
 };
 
 export function AppHeader({ user, active }: Props) {
@@ -15,7 +14,6 @@ export function AppHeader({ user, active }: Props) {
     { key: "new", href: "/new", label: "New interview" },
     { key: "history", href: "/history", label: "History" },
   ];
-  if (isStaff(user.role)) items.push({ key: "team", href: "/team", label: "Team view" });
   items.push({ key: "docs", href: "/docs", label: "How it works" });
 
   const initials = (user.name || user.email)
@@ -50,11 +48,6 @@ export function AppHeader({ user, active }: Props) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5">
-          {isStaff(user.role) && (
-            <span className="pill hidden bg-white/12 text-white sm:inline-flex">
-              {roleLabel(user.role)}
-            </span>
-          )}
           <span
             className="grid size-7 place-items-center rounded-full bg-white/15 text-[0.6875rem] font-semibold text-white"
             title={user.email}

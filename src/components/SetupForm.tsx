@@ -38,11 +38,10 @@ type Props = {
   capReached: boolean;
   remaining: number;
   cap: number;
-  exempt: boolean;
   resetsAt: string;
 };
 
-export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Props) {
+export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
   const router = useRouter();
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [field, setField] = useState("");
@@ -89,9 +88,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         <h1 className="h1">New interview</h1>
         <p className="mt-1.5 text-ink-soft">
           Behavioral interview.{" "}
-          {exempt ? (
-            <span>Your account has no daily limit.</span>
-          ) : capReached ? (
+          {capReached ? (
             <span className="font-medium text-flag">
               You&rsquo;ve used all {cap} of today&rsquo;s interviews.
             </span>
@@ -103,7 +100,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
         </p>
       </header>
 
-      {capReached && !exempt && (
+      {capReached && (
         <div role="status" className="rounded-xl border border-line bg-flag-soft p-4">
           <p className="font-semibold text-flag">Daily limit reached</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">

@@ -38,8 +38,8 @@ export async function POST(request: Request) {
   const targetRole = rawRole.length > 0 ? rawRole : null;
 
   // A3: the daily cap, checked before anything is created or spent.
-  const cap = await capState(user.accountId, user.role);
-  if (!cap.exempt && cap.remaining <= 0) {
+  const cap = await capState(user.accountId);
+  if (cap.remaining <= 0) {
     return fail(
       `You have started ${cap.used} of ${cap.cap} interviews today. The limit resets at ${resetDescription()}.`,
       429,

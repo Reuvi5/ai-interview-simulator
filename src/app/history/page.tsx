@@ -40,7 +40,7 @@ export default async function HistoryPage({
             role="status"
             className="mb-5 rounded-xl border border-line bg-raised px-4 py-3 text-[0.9375rem] text-ink-soft"
           >
-            Interview removed from your History. The team still has a copy.
+            Interview removed from your History.
           </p>
         )}
 
@@ -112,9 +112,6 @@ export default async function HistoryPage({
                 })}
               </ul>
             </div>
-            <p className="mt-3.5 text-[0.8125rem] text-ink-faint">
-              Deleting an interview hides it from this list. The team still has a copy.
-            </p>
           </>
         )}
       </main>

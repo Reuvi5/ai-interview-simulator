@@ -27,7 +27,6 @@ export const config = {
     "/history/:path*",
     "/interview/:path*",
     "/report/:path*",
-    "/team/:path*",
     "/consent/:path*",
   ],
 };

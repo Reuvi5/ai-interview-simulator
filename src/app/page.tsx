@@ -217,8 +217,8 @@ export default async function LandingPage({
 
               <div className="mt-6 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-soft">
                 <p className="mb-1.5 font-semibold text-ink">Your answers are recorded</p>
-                We save the audio and transcript of every answer, and the project team and
-                instructor can access them. You&rsquo;ll see the full details before your first
+                We save the audio and transcript of every answer, and the people who run the app
+                can access them. You&rsquo;ll see the full details before your first
                 interview.
               </div>
             </div>

@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { rowsOf, withDb } from "./db";
-import { roleForEmail, type Role } from "./roles";
 
 /**
  * A1/A2: Google is the only way in, and any Google account may sign in.
@@ -22,15 +21,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account && profile?.email) {
         const email = profile.email.toLowerCase();
         const rows = await rowsOf<{ id: string }[]>((s) => s`
-              INSERT INTO accounts (google_sub, email, name, picture, role, last_signin_at)
+              INSERT INTO accounts (google_sub, email, name, picture, last_signin_at)
               VALUES (${profile.sub ?? null}, ${email}, ${profile.name ?? null},
-                      ${(profile as { picture?: string }).picture ?? null},
-                      ${roleForEmail(email)}, now())
+                      ${(profile as { picture?: string }).picture ?? null}, now())
               ON CONFLICT (email) DO UPDATE SET
                 google_sub     = COALESCE(accounts.google_sub, EXCLUDED.google_sub),
                 name           = COALESCE(EXCLUDED.name, accounts.name),
                 picture        = COALESCE(EXCLUDED.picture, accounts.picture),
-                role           = EXCLUDED.role,
                 last_signin_at = now()
               RETURNING id
             `);
@@ -53,14 +50,12 @@ export type SessionUser = {
   email: string;
   name: string;
   picture: string | null;
-  role: Role;
   noticeAccepted: boolean;
 };
 
 /**
- * The signed-in user, with the role resolved from the current environment and
- * the recording-notice state read from the database, so both take effect
- * immediately rather than at next sign-in.
+ * The signed-in user, with the recording-notice state read from the database,
+ * so it takes effect immediately rather than at next sign-in.
  */
 export async function currentUser(): Promise<SessionUser | null> {
   // A deployment with a missing secret or database URL should show its sign-in
@@ -84,7 +79,6 @@ export async function currentUser(): Promise<SessionUser | null> {
     email: row.email,
     name: row.name ?? row.email,
     picture: row.picture,
-    role: roleForEmail(row.email),
     noticeAccepted: row.notice_accepted_at !== null,
   };
 }

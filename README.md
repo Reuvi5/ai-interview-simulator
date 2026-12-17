@@ -17,8 +17,7 @@ reads each question aloud, listens to a whole answer however long the pauses
 are, and asks one or two follow-ups about something the candidate actually said.
 Afterwards the report leads with the three things most worth fixing, then gives
 every answer a note with a line quoted back, four measurements, and the
-recording to play. Every interview is saved so the user can re-read it and the
-team can evaluate the product offline.
+recording to play. Every interview is saved so the user can re-read it.
 
 ## Stack
 
@@ -69,7 +68,6 @@ src/
     interview/[id]/           the voice interview (I1–I7)
     report/[id]/              the report, and the detail view History opens (F1–F5, H2)
     history/                  the user's own interviews (H1–H3)
-    team/                     Team view, staff only (T1–T3)
     docs/                     user documentation
     api/                      every server route
     middleware.ts             refuses signed-out requests before anything renders (A1)
@@ -79,7 +77,7 @@ src/
     analyzer.ts               the report: notes, verified quotes, the three fixes
     interviewer.ts            question planning and follow-up decisions
     metrics.ts                the four measures and the filler rules
-    interviews.ts  reports.ts  team.ts    data access
+    interviews.ts  reports.ts             data access
     audio.ts  browser.ts      microphone capture and capability detection
 db/schema.sql                 the whole schema, every statement idempotent
 tests/                        unit tests for the measures, timezone and analyzer
@@ -107,14 +105,12 @@ local development works; any other host must be HTTPS.
 | A2 any Google account | `src/lib/auth.ts` |
 | A3 five interviews a day | `capState` in `src/lib/interviews.ts`, enforced in `POST /api/interviews` |
 | A4 recording notice | `src/app/consent/`, `acceptNotice` in `src/app/actions.ts` |
-| A5, A6 roles from an email list | `src/lib/roles.ts`, `TEAM_EMAILS` / `INSTRUCTOR_EMAILS` |
 | S1–S4 setup and microphone check | `src/components/SetupForm.tsx`, `MicCheck.tsx`, `src/lib/audio.ts` |
 | I1–I7 the interview | `src/components/InterviewRunner.tsx`, `src/lib/interviewer.ts`, `api/interviews/[id]/next` |
 | F1–F5 the report | `src/lib/analyzer.ts`, `src/lib/reports.ts`, `src/components/ReportView.tsx` |
 | The four measures | `src/lib/metrics.ts`, with unit tests in `tests/metrics.test.ts` |
 | H1–H3 history and delete | `src/app/history/`, `deleteForUser` in `src/lib/interviews.ts` |
-| D1, D2 saved data and offline re-runs | `db/schema.sql`, `exportEverything` in `src/lib/team.ts` |
-| T1–T3 Team view | `src/app/team/`, `src/lib/team.ts`, `src/components/AiCallLog.tsx` |
+| D1 saved data | `db/schema.sql` |
 | P1, P2 authorization | `loadInterview` in `src/lib/api.ts`, `api/audio/[turnId]` |
 | P3 no secrets client-side | `src/lib/env.ts` is server-only; `.env*` is git-ignored |
 | P5 HTTPS | `next.config.ts` headers |
@@ -138,5 +134,4 @@ Roughly **$0.05 to $0.15 per interview** on the default models: a few cents of
 transcription, a few of text generation, a few of speech. The daily cap of three
 interviews per account is the spec's control; `DAILY_GLOBAL_BUDGET_USD` (default
 $25) is an extra ceiling for the whole deployment, which refuses new work with a
-clear message rather than running up an unbounded bill. Team view shows the
-estimated spend per interview and in total.
+clear message rather than running up an unbounded bill.

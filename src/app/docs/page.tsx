@@ -16,7 +16,6 @@ const SECTIONS = [
   { id: "recording", label: "What gets saved" },
   { id: "limits", label: "Limits" },
   { id: "trouble", label: "Troubleshooting" },
-  { id: "staff", label: "Team and instructor accounts" },
 ];
 
 export default async function DocsPage() {
@@ -148,7 +147,7 @@ export default async function DocsPage() {
               </p>
               <p className="mt-3">
                 At the bottom, you can rate the report from 1 to 5 and leave a comment. This helps
-                the team improve the feedback.
+                us improve the feedback.
               </p>
             </Section>
 
@@ -191,8 +190,8 @@ export default async function DocsPage() {
               </p>
               <p className="mt-3">
                 <strong className="font-semibold">Deleting doesn&rsquo;t erase anything.</strong> It
-                removes the interview from your History, but the team and instructor can still see
-                it, including the audio, marked as deleted. If you don&rsquo;t want something saved,
+                removes the interview from your History, but we keep a copy, including the audio,
+                marked as deleted. If you don&rsquo;t want something saved,
                 don&rsquo;t say it during an interview.
               </p>
             </Section>
@@ -211,7 +210,7 @@ export default async function DocsPage() {
               </ul>
               <p className="mt-3">
                 Your recordings and transcripts are sent to the AI service for transcription and
-                feedback, and the project team and instructor can access them. Audio files
+                feedback, and the people who run the app can access them. Audio files
                 aren&rsquo;t publicly accessible, and no one else using the app can see your
                 interviews.
               </p>
@@ -222,7 +221,7 @@ export default async function DocsPage() {
                 <Bullet>
                   <strong className="font-semibold">{env.dailyCap} interviews per day.</strong> The
                   limit resets at midnight {env.timezone.replace("_", " ")}. Interviews that fail
-                  don&rsquo;t count. Team and instructor accounts have no limit.
+                  don&rsquo;t count.
                 </Bullet>
                 <Bullet>
                   <strong className="font-semibold">{env.dailyRetryCap} retries per day.</strong>{" "}
@@ -271,25 +270,6 @@ export default async function DocsPage() {
               </dl>
             </Section>
 
-            <Section id="staff" title="Team and instructor accounts">
-              <p>
-                Team and instructor accounts have a Team view that shows every user&rsquo;s
-                interviews, including failed and deleted ones. It shows totals for started,
-                completed, ended early, and failed interviews, plus the average report rating and
-                average AI cost per interview. Opening an interview shows its transcript, audio,
-                report, rating, and a log of every AI request, with the step, prompt version, model,
-                response time, and cost.
-              </p>
-              <p className="mt-3">
-                The Export button downloads all interviews (without audio) as a JSON file. Since it
-                includes the prompt version and model for each request, you can re-run the analysis
-                with a new prompt and compare the results.
-              </p>
-              <p className="mt-3">
-                Team and instructor accounts are set by a list of email addresses in the
-                site&rsquo;s configuration, so they can be changed without touching the code.
-              </p>
-            </Section>
 
             <footer className="border-t border-line pt-6 pb-10 text-[0.875rem] text-ink-faint">
               <p>

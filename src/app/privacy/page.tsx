@@ -64,10 +64,9 @@ export default function PrivacyPage() {
 
       <Section title="Who can see it">
         <p>
-          You can see your own interviews. So can the project team and the course instructor, whose
-          email addresses are configured on the deployment — they can read your transcripts, listen
-          to your recordings and see your reports, which is how the product is evaluated and
-          improved. You are asked to accept this before your first interview.
+          You can see your own interviews. So can the people who run the app: we can read your
+          transcripts, listen to your recordings and see your reports, which is how the product is
+          evaluated and improved. You are asked to accept this before your first interview.
         </p>
         <p>No other user can reach your interviews, transcripts or audio by any link or address.</p>
       </Section>
@@ -77,8 +76,7 @@ export default function PrivacyPage() {
           <strong className="font-semibold text-ink">
             Deleting an interview removes it from your History and nothing more.
           </strong>{" "}
-          The team and the instructor keep their copy, including the audio, marked as deleted by
-          you. The button is labeled as removal from your history rather than deletion, because
+          We keep a copy, including the audio, marked as deleted by you. The button is labeled as removal from your history rather than deletion, because
           that is what it does.
         </p>
         <p>
@@ -114,7 +112,7 @@ export default function PrivacyPage() {
         <p>
           Use examples you would be willing to say out loud in a real interview. Do not include
           anyone&rsquo;s personal details, confidential work information, health information, or
-          anything you would not want a classmate or an instructor to hear.
+          anything you would not want someone else to hear.
         </p>
       </Section>
 
