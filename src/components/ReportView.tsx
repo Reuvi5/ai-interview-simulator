@@ -932,26 +932,50 @@ function RatingBox({
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">(
     initial ? "saved" : "idle",
   );
+  // The comment last stored on the server, so we know when there are unsaved edits.
+  const [savedComment, setSavedComment] = useState(initial?.comment ?? "");
+  const [commentState, setCommentState] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
+  const commentDirty = comment.trim() !== savedComment.trim();
 
-  async function save(nextScore: number, nextComment: string) {
-    setState("saving");
+  async function post(nextScore: number, nextComment: string): Promise<boolean> {
     try {
       const res = await fetch(`/api/interviews/${interviewId}/rating`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ score: nextScore, comment: nextComment }),
       });
-      setState(res.ok ? "saved" : "error");
+      return res.ok;
     } catch {
-      setState("error");
+      return false;
     }
+  }
+
+  async function saveScore(nextScore: number) {
+    setState("saving");
+    // Send the stored comment, not a half-typed one, so picking a number never
+    // saves a draft the user hasn't confirmed.
+    const ok = await post(nextScore, savedComment);
+    setState(ok ? "saved" : "error");
+  }
+
+  async function saveComment() {
+    setCommentState("saving");
+    const ok = await post(score, comment);
+    if (ok) setSavedComment(comment);
+    setCommentState(ok ? "saved" : "error");
   }
 
   return (
     <section className="card p-5 sm:p-6" aria-labelledby="rate">
       <h2 id="rate" className="h2">
-        Was this report helpful?
+        Help us make Interview Simulator better
       </h2>
+      <p className="mt-1 text-[0.9375rem] text-ink-soft">
+        How helpful was this report? Your feedback shapes what we improve next, and we
+        truly appreciate it.
+      </p>
       <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
         <div className="flex gap-2" role="group" aria-label="Rating out of 5">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -961,7 +985,7 @@ function RatingBox({
               aria-pressed={score === n}
               onClick={() => {
                 setScore(n);
-                void save(n, comment);
+                void saveScore(n);
               }}
               className={`size-10 rounded-lg border text-[0.9375rem] font-semibold transition-colors ${
                 score === n
@@ -975,7 +999,7 @@ function RatingBox({
         </div>
         <span className="text-[0.8125rem] text-ink-faint">
           {state === "saving" && "Saving…"}
-          {state === "saved" && "Saved"}
+          {state === "saved" && "Thanks for rating!"}
           {state === "error" && <span className="text-flag">Couldn&rsquo;t save. Try again.</span>}
           {state === "idle" && "1 = not helpful, 5 = very helpful"}
         </span>
@@ -984,17 +1008,48 @@ function RatingBox({
       {score > 0 && (
         <div className="mt-4">
           <label htmlFor="comment" className="label">
-            Comments <span className="font-normal text-ink-faint">(optional)</span>
+            Tell us more <span className="font-normal text-ink-faint">(optional)</span>
           </label>
           <textarea
             id="comment"
             className="field min-h-20"
             maxLength={1000}
             value={comment}
-            placeholder="What was helpful? What wasn't?"
-            onChange={(e) => setComment(e.target.value)}
-            onBlur={() => void save(score, comment)}
+            placeholder="What did you like? What could be better? Every suggestion helps."
+            onChange={(e) => {
+              setComment(e.target.value);
+              setCommentState("idle");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && commentDirty) {
+                e.preventDefault();
+                void saveComment();
+              }
+            }}
           />
+          <div className="mt-2.5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!commentDirty || commentState === "saving"}
+              onClick={() => void saveComment()}
+            >
+              {commentState === "saving" ? "Sending…" : "Send feedback"}
+            </button>
+            <span className="text-[0.8125rem]" role="status">
+              {commentState === "saved" && !commentDirty && (
+                <span className="text-ok">
+                  Thank you! We really appreciate you helping us improve.
+                </span>
+              )}
+              {commentState === "error" && (
+                <span className="text-flag">Couldn&rsquo;t send your feedback. Please try again.</span>
+              )}
+              {commentState === "idle" && commentDirty && (
+                <span className="text-ink-faint">You have unsaved changes.</span>
+              )}
+            </span>
+          </div>
         </div>
       )}
     </section>
