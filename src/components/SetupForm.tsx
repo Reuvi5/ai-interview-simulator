@@ -5,6 +5,34 @@ import { useEffect, useState } from "react";
 import { detectCapabilities, type Capabilities } from "@/lib/browser";
 import { LENGTHS, type LengthKey } from "@/lib/types";
 import { MicCheck } from "./MicCheck";
+import { Select } from "./Select";
+
+/** Broad job fields for the first dropdown. "" means no field was picked. */
+const FIELDS = [
+  "Software engineering",
+  "Data and analytics",
+  "Product management",
+  "Design (UX/UI)",
+  "Marketing",
+  "Sales",
+  "Finance and accounting",
+  "Consulting",
+  "Operations",
+  "Human resources",
+  "Customer support",
+  "Healthcare",
+  "Education",
+  "Engineering (non-software)",
+  "Research",
+];
+
+/** Position levels for the second dropdown. "" means no level was picked. */
+const LEVELS = ["Internship", "Entry level", "Mid level", "Senior", "Manager or team lead"];
+
+/** Combines the two dropdowns and the typed details into one role description. */
+function describeRole(field: string, level: string, details: string): string {
+  return [level, field, details.trim()].filter(Boolean).join(", ");
+}
 
 type Props = {
   capReached: boolean;
@@ -17,6 +45,8 @@ type Props = {
 export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Props) {
   const router = useRouter();
   const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [field, setField] = useState("");
+  const [level, setLevel] = useState("");
   const [role, setRole] = useState("");
   const [length, setLength] = useState<LengthKey>("short");
   const [micReady, setMicReady] = useState(false);
@@ -35,7 +65,7 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetRole: role, length }),
+        body: JSON.stringify({ targetRole: describeRole(field, level, role), length }),
       });
       const data = (await res.json()) as {
         interviewId?: string;
@@ -109,25 +139,49 @@ export function SetupForm({ capReached, remaining, cap, exempt, resetsAt }: Prop
 
       <div className="card p-5 sm:p-6">
         <div className="space-y-5">
-          <div>
-            <label htmlFor="role" className="label">
+          <fieldset disabled={blocked}>
+            <legend className="label">
               Job you&rsquo;re preparing for{" "}
               <span className="font-normal text-ink-faint">(optional)</span>
+            </legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Select
+                label="Field"
+                placeholder="Select a field"
+                value={field}
+                onChange={setField}
+                options={[
+                  { value: "", label: "No preference" },
+                  ...FIELDS.map((f) => ({ value: f, label: f })),
+                ]}
+              />
+              <Select
+                label="Position level"
+                placeholder="Select a level"
+                value={level}
+                onChange={setLevel}
+                options={[
+                  { value: "", label: "No preference" },
+                  ...LEVELS.map((l) => ({ value: l, label: l })),
+                ]}
+              />
+            </div>
+            <label htmlFor="role" className="sr-only">
+              Job title or details
             </label>
             <input
               id="role"
-              className="field"
-              placeholder="Software intern"
+              className="field mt-3"
+              placeholder="Job title or details, like Frontend intern at a startup"
               value={role}
               maxLength={80}
               autoComplete="off"
               onChange={(e) => setRole(e.target.value)}
-              disabled={blocked}
             />
             <p className="mt-1.5 text-[0.8125rem] text-ink-faint">
-              Questions will be tailored to this job. Leave it blank for general questions.
+              Questions will be tailored to what you pick. Leave it all blank for general questions.
             </p>
-          </div>
+          </fieldset>
 
           <fieldset disabled={blocked}>
             <legend className="label">Length</legend>

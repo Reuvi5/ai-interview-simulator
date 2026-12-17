@@ -31,8 +31,9 @@ export async function POST(request: Request) {
   }
 
   const rawRole = typeof body.targetRole === "string" ? body.targetRole.trim() : "";
-  if (rawRole.length > 80) {
-    return fail("Keep the target role under 80 characters.", 400);
+  // Up to 80 typed characters, plus the field and level picked from the dropdowns.
+  if (rawRole.length > 160) {
+    return fail("Keep the job description under 80 characters.", 400);
   }
   const targetRole = rawRole.length > 0 ? rawRole : null;
 
