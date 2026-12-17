@@ -131,7 +131,7 @@ packages publish patches.
 ## Cost
 
 Roughly **$0.05 to $0.15 per interview** on the default models: a few cents of
-transcription, a few of text generation, a few of speech. The daily cap of three
-interviews per account is the spec's control; `DAILY_GLOBAL_BUDGET_USD` (default
+transcription, a few of text generation, a few of speech. The daily cap of five
+interviews per account (the spec asked for three) is the main control; `DAILY_GLOBAL_BUDGET_USD` (default
 $25) is an extra ceiling for the whole deployment, which refuses new work with a
 clear message rather than running up an unbounded bill.

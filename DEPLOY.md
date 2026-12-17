@@ -105,10 +105,8 @@ environments (Production, Preview, Development):
 | `AUTH_GOOGLE_ID` | the Google Client ID |
 | `AUTH_GOOGLE_SECRET` | the Google Client secret |
 | `OPENAI_API_KEY` | the OpenAI key |
-| `TEAM_EMAILS` | your email, and your partner's, comma-separated |
-| `INSTRUCTOR_EMAILS` | the instructor's email |
 | `APP_TIMEZONE` | `America/New_York` |
-| `DAILY_INTERVIEW_CAP` | `3` |
+| `DAILY_INTERVIEW_CAP` | `5` |
 | `DAILY_GLOBAL_BUDGET_USD` | `25` |
 
 `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` were set for you in steps 3 and 4 —
@@ -136,8 +134,7 @@ or ask a friend. If that account reaches the recording notice, peer reviewers
 can use your site. If it sees *"Access blocked: this app is not available"*, go
 back to step 5.4 and publish the consent screen.
 
-Then run one short interview end to end and open **Team view** (you will see it
-because your email is in `TEAM_EMAILS`).
+Then run one Short interview end to end and check that the report appears.
 
 Finally walk **[ACCEPTANCE.md](ACCEPTANCE.md)**.
 
@@ -151,8 +148,7 @@ cp .env.example .env.local
 
 Fill in `DATABASE_URL` (copy it from Vercel → Storage → your database →
 `.env.local` snippet), `AUTH_SECRET`, the two Google values and
-`OPENAI_API_KEY`. Put your own email in `TEAM_EMAILS` so you can see Team view.
-Then:
+`OPENAI_API_KEY`. Then:
 
 ```bash
 npm install
@@ -165,7 +161,8 @@ Open `http://localhost:3000`. Microphones need a secure context, and
 
 ## Watching the spend
 
-- **Team view** shows estimated cost per interview and in total.
+- Every AI call's estimated cost is logged in the `ai_calls` table in the
+  database.
 - **platform.openai.com → Usage** is the real number. Set a monthly limit there
   under **Billing → Limits**; it is the only hard stop.
 - `DAILY_GLOBAL_BUDGET_USD` refuses new interviews once the deployment's
@@ -182,7 +179,6 @@ Open `http://localhost:3000`. Microphones need a secure context, and
 | *"The AI service is not configured"* | `OPENAI_API_KEY` is wrong, or the account has no credit. |
 | The microphone check will not pass | Allow the microphone for the site in the address bar; on macOS also System Settings → Privacy & Security → Microphone. The Setup screen names whichever problem it found. |
 | The report takes the full minute | Normal on a cold function with five answers. The screen shows a live elapsed count so the wait is never unexplained. |
-| Team view is missing from the navigation | Your email is not in `TEAM_EMAILS` or `INSTRUCTOR_EMAILS`, or you have not redeployed since adding it. Sign out and in again. |
 | A deploy fails on `next build` | Run `npm run build` locally; it is the same command and gives the real error. |
 
 ## Before you submit
@@ -190,7 +186,6 @@ Open `http://localhost:3000`. Microphones need a secure context, and
 - [ ] `YOUR_URL/api/health` returns `"ok": true`
 - [ ] A Google account that is not yours can sign in and reach the notice
 - [ ] One full Short interview runs start to finish, with a report at the end
-- [ ] The instructor's email is in `INSTRUCTOR_EMAILS` and the project is redeployed
 - [ ] `YOUR_URL/docs` loads for a signed-out visitor
 - [ ] It works on your phone
 - [ ] `ACCEPTANCE.md` has been walked

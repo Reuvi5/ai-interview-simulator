@@ -1,9 +1,9 @@
 # Acceptance checks
 
-Two parts. **Part A** is the spec's own 14 checks, verbatim. **Part B** is the
-requirements the spec states but never writes a check for — roughly half of
-them, including the only hard latency number in the document. See
-`SPEC-CRITIQUE.md` §6.
+Two parts. **Part A** is the spec's own 14 checks, adjusted where we deliberately
+built something different (see `SPEC-CRITIQUE.md`). **Part B** covers
+requirements the spec states but never writes a check for, plus the features we
+added.
 
 Walk these on the live site, signed in with a real Google account. Two browser
 profiles (or a second account) make checks A1, A10 and A11 much easier.
@@ -41,7 +41,7 @@ check it on the report too.)*
 *Covers F1–F4.*
 **Passes when:** within 60 seconds the report shows, for each answer, a note with
 a quote, the four measures — and exactly 3 fixes. *(Follow-up answers get their
-own entries, labelled "Answer 2, follow-up 1". See critique §4.1.)*
+own entries, labelled "Answer 2, follow-up 1".)*
 
 ### A6 · Say "um" five times in one answer
 *Covers F3.* Count them as you go.
@@ -51,20 +51,21 @@ words were counted as filler" to see each one and its context.)*
 ### A7 · End the interview after one answer
 *Covers I7.* Finish one answer, then **End interview** and confirm.
 **Passes when:** a report appears for that one answer. *(It shows up to 3 fixes
-rather than exactly 3 — see critique §2.1.)*
+rather than exactly 3, since there may not be three real things to fix in one
+answer.)*
 
 ### A8 · Sign out, sign back in, open the interview from History
 *Covers H1, H2, D1.*
 **Passes when:** the transcript, the audio playback for each answer and the
 report are all there and unchanged. Press play on an answer and listen.
 
-### A9 · Start a fourth interview on the same day
-*Covers A3.* Run three interviews (a single answer then End interview is enough
-for each), then return to Setup.
+### A9 · Start a sixth interview on the same day
+*Covers A3.* The limit is 5 a day, not the spec's 3 (see `SPEC-CRITIQUE.md` §3).
+Run five interviews (a single answer then End interview is enough for each),
+then return to Setup.
 **Passes when:** Start is disabled and the screen names the reset time, e.g.
-*"resets at midnight EST, in 6 hours 20 minutes"*.
-**Note:** do this with an account that is **not** in `TEAM_EMAILS` or
-`INSTRUCTOR_EMAILS` — staff accounts are exempt by A5.
+*"resets at midnight EST, in 6 hours 20 minutes"*. The limit is the same for
+every account.
 
 ### A10 · As a second user, open the first user's interview address
 *Covers P1.* Copy a report URL, open it as a different signed-in user.
@@ -72,11 +73,11 @@ for each), then return to Setup.
 learn whether someone else's interview exists.)*
 Also try `URL/api/audio/<a turn id from the other account>` — it returns 404.
 
-### A11 · Sign in with a Team account and open Team view
-*Covers T1, T2.*
-**Passes when:** both users' interviews are listed, opening one shows its AI call
-logs, and **Export interviews** downloads a file. *(Open the JSON: it carries
-every call's prompt, prompt version, model, timing and cost, and no audio.)*
+### A11 · There is no Team view
+*Covers T1, T2, which we deliberately did not build (see `SPEC-CRITIQUE.md` §1).*
+Sign in with two different accounts and look through every screen.
+**Passes when:** neither account has a Team view or any way to see the other
+account's interviews, and `URL/team` shows the Not found page.
 
 ### A12 · Block the microphone and try to start an interview
 *Covers the failure cases.* In site settings, set Microphone to Block, reload
@@ -85,10 +86,9 @@ Setup, run the check.
 start — Start stays disabled.
 
 ### A13 · Delete an interview
-*Covers H3, T1.* Delete one from History, then look in Team view.
-**Passes when:** it is gone from that user's History and still appears in Team
-view, marked **Deleted by user**. *(The confirmation says plainly that it is not
-erased.)*
+*Covers H3.* Delete one from History.
+**Passes when:** it is gone from History and its report address shows Not found.
+*(The confirmation says plainly that a copy is kept.)*
 
 ### A14 · Search the page source and the repository for keys
 *Covers P3.*
@@ -97,7 +97,7 @@ erased.)*
 git grep -nE "sk-[A-Za-z0-9_-]{20,}|GOCSPX-" || echo "no keys in the repository"
 curl -s URL | grep -cE "sk-[A-Za-z0-9]{20,}|GOCSPX-"      # expect 0
 ```
-*(This check tests for a string, not for security — see critique §6.1. The real
+*(This check tests for a string, not for security. The real
 property is that every route that spends money requires a session and checks
 ownership, which B9 and A10 exercise.)*
 
@@ -132,10 +132,11 @@ Run one interview with target role *Software intern* and one with *Nurse*.
 ### B6 · Standard really asks five questions (S3)
 **Passes when:** the header counts up to *Question 5 of 5*.
 
-### B7 · The rating is saved (F5)
-Rate a report, add a comment, reload the page.
-**Passes when:** the rating and comment are still there, and the score shows in
-Team view.
+### B7 · Feedback on the report is saved (F5)
+At the bottom of a report, pick a rating, type a comment and click **Send
+feedback**, then reload the page.
+**Passes when:** you see the thank-you message, and after the reload the rating
+and comment are still there.
 
 ### B8 · An empty answer is never moved past (failure case)
 Mute your microphone, or stay silent for the whole turn, then press **Done
@@ -161,18 +162,19 @@ once the key is restored.
 Mid-interview, close the tab. Reopen from History.
 **Passes when:** every finished answer is still there. *(This implementation
 resumes the interview instead of discarding it; an interview left untouched for
-45 minutes is recorded as ended early. See critique §10, row 13.)*
+45 minutes is recorded as ended early.)*
 
 ### B12 · An unsupported browser is called out on Setup (failure case)
 Open Setup in Firefox.
 **Passes when:** a notice says the browser has not been tested and that the live
 transcript may be missing — and the interview still runs. In a browser that
 genuinely cannot record audio, Start is blocked with the reason named.
-*(Deliberate deviation — see critique §8.)*
 
-### B13 · Roles come from configuration, not code (A5, A6)
-Add an email to `TEAM_EMAILS`, redeploy, sign in as that account.
-**Passes when:** Team view appears, with no code change.
+### B13 · A custom length is followed (S3 deviation)
+On Setup, choose **Custom**, 2 questions and **No follow-ups**.
+**Passes when:** the header counts to *Question 2 of 2*, no follow-up is ever
+asked, and the interview ends after your second answer. History shows the length
+as "2 questions, no follow-ups".
 
 ### B14 · Audio is not publicly reachable (P2)
 Copy an audio URL (`URL/api/audio/<turn id>`) and open it signed out.
@@ -183,29 +185,17 @@ the audio file is ever sent to the browser.
 **Passes when:** the deployed site is https only, and
 `curl -sI URL | grep -i strict-transport` shows the HSTS header.
 
-### B16 · The summary figures reconcile (T3)
-In Team view, add up Completed + Ended early + Failed + In progress.
-**Passes when:** the total equals Started. *(The spec's own summary omits "ended
-early", which is why its mock-up's numbers cannot be reconciled — critique
-§4.4.)*
-
-### B17 · An offline re-run is possible (D2)
-Export from Team view and open the JSON.
-**Passes when:** for any interview you can find every answer's verbatim
-transcript and timings, the report that was produced, and the prompt version and
-model of every call that produced it.
-
-### B18 · It works on a phone
+### B16 · It works on a phone
 Open the site on a phone, run a Short interview, read the report.
 **Passes when:** nothing overflows, the buttons are reachable with a thumb, and
-the recording works. *(The spec says desktop only; the class rubric requires
-phones. See critique §8.2.)*
+the recording works. *(The spec says desktop only, but the class rubric requires
+phones.)*
 
-### B19 · The unit tests pass
+### B17 · The unit tests pass
 ```bash
 npm test
 ```
-**Passes when:** 21 tests pass. They cover the four measures at their exact
+**Passes when:** all 26 tests pass. They cover the four measures at their exact
 thresholds, the filler disambiguation rules, acceptance check A6's tolerance,
 the timezone boundary including a daylight-saving change, and the guarantee that
 a quote in the report really appears in what the candidate said.
@@ -217,4 +207,4 @@ a quote in the report really appears in what the candidate said.
 | | Checks | Passed | Date |
 |---|---|---|---|
 | Part A — the spec's own | 14 | | |
-| Part B — the spec's gaps | 19 | | |
+| Part B — the spec's gaps | 17 | | |
