@@ -13,7 +13,7 @@ const SECTIONS = [
   { id: "report", label: "Reading the report" },
   { id: "measures", label: "The four stats" },
   { id: "history", label: "History and deleting" },
-  { id: "recording", label: "Your recordings" },
+  { id: "recording", label: "Private and secure" },
   { id: "limits", label: "Good to know" },
   { id: "trouble", label: "Troubleshooting" },
 ];
@@ -195,16 +195,19 @@ export default async function DocsPage() {
               </p>
             </Section>
 
-            <Section id="recording" title="Your recordings">
-              <ul className="space-y-2">
+            <Section id="recording" title="Private and secure">
+              <p>
+                <strong className="font-semibold">Your practice is private.</strong> Every
+                interview is tied to your Google account and only you can open it. No other user can
+                see your interviews, read your transcripts, or hear your recordings, and recordings
+                are never turned into public links.
+              </p>
+              <p className="mt-3">Here&rsquo;s what&rsquo;s saved to your account:</p>
+              <ul className="mt-3 space-y-2">
                 <Bullet>The audio and transcript of each answer, so you can listen back anytime.</Bullet>
                 <Bullet>Your timing on each answer, which powers your stats.</Bullet>
                 <Bullet>Your report, plus your rating and comment if you left one.</Bullet>
               </ul>
-              <p className="mt-3">
-                Your interviews are private to your account. No one else using the app can see or
-                hear them.
-              </p>
             </Section>
 
             <Section id="limits" title="Good to know">

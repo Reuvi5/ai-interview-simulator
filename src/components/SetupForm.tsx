@@ -98,6 +98,13 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
             </span>
           )}
         </p>
+        <p className="mt-2 flex items-center gap-1.5 text-[0.8125rem] text-ink-faint">
+          <svg viewBox="0 0 20 20" className="size-3.5 text-ok" aria-hidden>
+            <rect x="4" y="9" width="12" height="8.5" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          Private to you. No one else using the app can see your interviews.
+        </p>
       </header>
 
       {capReached && (

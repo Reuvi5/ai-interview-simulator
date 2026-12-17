@@ -61,6 +61,57 @@ const REPORT_PARTS = [
   },
 ];
 
+const PRIVACY_POINTS = [
+  {
+    icon: "lock",
+    title: "Only you can see it",
+    body: "Your interviews, recordings and reports live in your account. No other user can see or hear any of it.",
+  },
+  {
+    icon: "shield",
+    title: "Secure sign-in",
+    body: "Sign in with Google. There's no new password to create, and every interview sits behind your account.",
+  },
+  {
+    icon: "eye",
+    title: "Never made public",
+    body: "Recordings are never posted or turned into public links. They only play for you, after you sign in.",
+  },
+];
+
+function PrivacyIcon({ kind }: { kind: string }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  return (
+    <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
+      {kind === "lock" && (
+        <>
+          <rect x="4" y="9" width="12" height="8.5" rx="1.6" {...common} />
+          <path d="M7 9V6.5a3 3 0 0 1 6 0V9" {...common} />
+        </>
+      )}
+      {kind === "shield" && (
+        <>
+          <path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.7-6 8.1-3.4-1.4-6-4.2-6-8.1V4.8z" {...common} />
+          <path d="M7.3 10.2l1.9 1.9 3.6-3.8" {...common} />
+        </>
+      )}
+      {kind === "eye" && (
+        <>
+          <path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z" {...common} />
+          <circle cx="10" cy="10" r="2.2" {...common} />
+          <path d="M3.5 16.5l13-13" {...common} />
+        </>
+      )}
+    </svg>
+  );
+}
+
 const MEASURES = [
   {
     name: "Filler words",
@@ -215,9 +266,16 @@ export default async function LandingPage({
               )}
 
               <div className="mt-6 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-soft">
-                <p className="mb-1.5 font-semibold text-ink">Hear yourself back</p>
-                Every answer is saved with its recording and transcript, so you can listen back and
-                see exactly what to improve.
+                <p className="mb-1.5 flex items-center gap-2 font-semibold text-ink">
+                  <svg viewBox="0 0 20 20" className="size-4 text-ok" aria-hidden>
+                    <rect x="4" y="9" width="12" height="8.5" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                  Private and secure
+                </p>
+                Your interviews are tied to your account and visible only to you. No other user can
+                see or hear your practice, so you can stumble, restart and try again with no one
+                watching.
               </div>
             </div>
           </section>
@@ -279,6 +337,27 @@ export default async function LandingPage({
                 </div>
               ))}
             </dl>
+          </section>
+
+          <section className="border-t border-line py-14" aria-labelledby="privacy">
+            <h2 id="privacy" className="h1 mb-2">
+              Practice with no audience
+            </h2>
+            <p className="mb-8 max-w-2xl text-ink-soft">
+              The whole point is a safe place to get it wrong. Your practice stays between you and
+              your interviewer.
+            </p>
+            <div className="grid gap-5 sm:grid-cols-3">
+              {PRIVACY_POINTS.map((p) => (
+                <div key={p.title} className="card p-5">
+                  <span className="mb-3 grid size-9 place-items-center rounded-lg bg-ok-soft text-ok">
+                    <PrivacyIcon kind={p.icon} />
+                  </span>
+                  <h3 className="h2 mb-1.5">{p.title}</h3>
+                  <p className="text-[0.9375rem] leading-relaxed text-ink-soft">{p.body}</p>
+                </div>
+              ))}
+            </div>
           </section>
         </main>
 

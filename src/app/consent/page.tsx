@@ -30,6 +30,14 @@ export default async function ConsentPage() {
           <li className="flex gap-3">
             <Dot />
             <span>
+              <strong className="font-semibold">Your practice is private.</strong> Your interviews
+              are tied to your account and only you can see them. No other user can see or hear
+              your answers.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <Dot />
+            <span>
               <strong className="font-semibold">Your answers are recorded.</strong> We save the
               audio and a transcript of each answer so you can play it back later and so your
               report can quote you.
