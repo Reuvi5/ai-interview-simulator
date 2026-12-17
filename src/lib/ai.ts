@@ -5,7 +5,7 @@ import { env } from "./env";
 import { chatCost, sttCost, ttsCost } from "./pricing";
 import { appDay } from "./time";
 
-export const PROMPT_VERSION = "v1.5.0";
+export const PROMPT_VERSION = "v1.6.0";
 
 let client: OpenAI | null = null;
 
@@ -243,10 +243,9 @@ export async function transcribeAnswer(args: {
 // ---------------------------------------------------------------------------
 
 const VOICE_INSTRUCTIONS =
-  "Voice: a real person, a friendly hiring manager in their thirties, chatting across the " +
-  "table on a video call. Delivery: conversational and quick, like talking to a colleague, " +
-  "not presenting. Keep it moving: no dramatic pauses, no announcer voice, no sing-song. " +
-  "Tone: easygoing and curious. Questions end with a natural, casual lift.";
+  "Voice: an energetic, genuinely friendly interviewer who wants the candidate to do well. " +
+  "Delivery: lively and quick, with a smile in the voice. Tone: encouraging and positive, " +
+  "but natural, never cheesy or over the top.";
 
 /**
  * Speed setting for models that take one (tts-1). The browser already plays
@@ -279,7 +278,7 @@ export async function speak(args: {
       const supportsInstructions = model.startsWith("gpt-");
       const res = await openai().audio.speech.create({
         model,
-        voice: env.ttsVoice,
+        voice: supportsInstructions ? env.ttsVoice : env.ttsFallbackVoice,
         input: args.text,
         response_format: "mp3",
         ...(supportsInstructions ? { instructions: VOICE_INSTRUCTIONS } : { speed: VOICE_SPEED }),
