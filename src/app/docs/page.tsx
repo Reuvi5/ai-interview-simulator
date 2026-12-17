@@ -13,8 +13,8 @@ const SECTIONS = [
   { id: "report", label: "Reading the report" },
   { id: "measures", label: "The four stats" },
   { id: "history", label: "History and deleting" },
-  { id: "recording", label: "What gets saved" },
-  { id: "limits", label: "Limits" },
+  { id: "recording", label: "Your recordings" },
+  { id: "limits", label: "Good to know" },
   { id: "trouble", label: "Troubleshooting" },
 ];
 
@@ -50,22 +50,22 @@ export default async function DocsPage() {
             <section id="what">
               <h1 className="h1">How it works</h1>
               <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-soft">
-                Interview Simulator lets you practice behavioral interviews out loud. An AI
-                interviewer asks you questions, follows up on your answers, and gives you a report
-                at the end with feedback on each answer.
+                Interview Simulator helps you get comfortable answering interview
+                questions out loud. A natural-sounding AI interviewer asks you real behavioral
+                questions, follows up on what you say, and gives you a clear score and specific
+                feedback the moment you finish.
               </p>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
-                It&rsquo;s mainly for students and recent grads getting ready for internship or
-                entry-level interviews, but anyone can use it. Behavioral questions ask about things
-                you&rsquo;ve actually done, like working on a team, handling a disagreement, or
-                fixing a mistake. There are no technical questions.
+                It&rsquo;s built for students and recent grads preparing for internship and
+                entry-level interviews, and it works for anyone with an interview coming up. You
+                practice the &ldquo;tell me about a time&rdquo; questions every interviewer asks:
+                working on a team, handling a disagreement, owning a mistake.
               </p>
             </section>
 
             <Section id="run" title="Running an interview">
               <Step n={1} title="Sign in">
-                Sign in with your Google account. The first time, you&rsquo;ll be asked to accept a
-                notice about how your recordings are used.
+                Sign in with your Google account. That&rsquo;s it, no forms to fill out.
               </Step>
               <Step n={2} title="Set up">
                 Optionally pick a field and a position level, and type a job title or details, like
@@ -100,7 +100,7 @@ export default async function DocsPage() {
               <p>
                 Your report opens with your{" "}
                 <strong className="font-semibold">score out of 10</strong> and a one-line summary of
-                how it went. Below that, every other section shows only its title, so you can see
+                how it went, so you know right away where you stand. Below that, every other section shows only its title, so you can see
                 everything at a glance. Click a section to open it.
               </p>
               <ul className="mt-3 space-y-2">
@@ -139,7 +139,8 @@ export default async function DocsPage() {
                 </Bullet>
               </ul>
               <p className="mt-3">
-                <strong className="font-semibold">Retry a question.</strong> Open any answer and
+                <strong className="font-semibold">Retry a question and see the difference.</strong>{" "}
+                Open any answer and
                 click <strong className="font-semibold">Try this question again</strong> to answer
                 just that question once more, with no follow-ups. The retry gets its own report
                 with a side-by-side comparison: what got better, what to work on next, and how
@@ -184,39 +185,29 @@ export default async function DocsPage() {
 
             <Section id="history" title="History and deleting">
               <p>
-                All your interviews are saved in History with the date, role, length, and status.
-                Open one to see the report, listen to your answers, and read the transcript.
-                Everything is saved to your account, so you can sign in from any device.
+                Every interview lives in your History, so you can look back at how far you&rsquo;ve
+                come. Open one to see the report, replay your answers, and read the transcript, from
+                any device.
               </p>
               <p className="mt-3">
-                <strong className="font-semibold">Deleting doesn&rsquo;t erase anything.</strong> It
-                removes the interview from your History, but we keep a copy, including the audio,
-                marked as deleted. If you don&rsquo;t want something saved,
-                don&rsquo;t say it during an interview.
+                Deleting an interview removes it from your History. A copy is still kept, so only
+                share stories you&rsquo;d be comfortable telling in a real interview.
               </p>
             </Section>
 
-            <Section id="recording" title="What gets saved">
+            <Section id="recording" title="Your recordings">
               <ul className="space-y-2">
-                <Bullet>Audio and a transcript of each answer.</Bullet>
-                <Bullet>
-                  How long you took to start each answer and how long each answer was.
-                </Bullet>
+                <Bullet>The audio and transcript of each answer, so you can listen back anytime.</Bullet>
+                <Bullet>Your timing on each answer, which powers your stats.</Bullet>
                 <Bullet>Your report, plus your rating and comment if you left one.</Bullet>
-                <Bullet>
-                  A log of every request the app makes to the AI service, with its cost and any
-                  errors.
-                </Bullet>
               </ul>
               <p className="mt-3">
-                Your recordings and transcripts are sent to the AI service for transcription and
-                feedback, and the people who run the app can access them. Audio files
-                aren&rsquo;t publicly accessible, and no one else using the app can see your
-                interviews.
+                Your interviews are private to your account. No one else using the app can see or
+                hear them.
               </p>
             </Section>
 
-            <Section id="limits" title="Limits">
+            <Section id="limits" title="Good to know">
               <ul className="space-y-2">
                 <Bullet>
                   <strong className="font-semibold">{env.dailyCap} interviews per day.</strong> The

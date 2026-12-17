@@ -18,16 +18,16 @@ const AUTH_ERRORS: Record<string, string> = {
 
 const STEPS = [
   {
-    title: "Set up",
-    body: "Enter the job you're preparing for (optional), pick 3 or 5 questions, and test your microphone.",
+    title: "Pick your role",
+    body: "Choose a field and level, or name the exact job, and your questions are tailored to it. Ready in under a minute.",
   },
   {
-    title: "Answer out loud",
-    body: "The interviewer reads each question aloud. Answer at your own pace and click Done answering when you're finished. Most questions get one or two follow-ups.",
+    title: "Talk it through",
+    body: "Your interviewer asks each question out loud and digs into your answers with follow-ups, just like the real thing. Take all the time you need.",
   },
   {
-    title: "Review your feedback",
-    body: "Get a score out of 10, see what you did well, and pick up a few things to try next time.",
+    title: "Get better, fast",
+    body: "See your score out of 10, what you nailed, and exactly what to change. Then retry any question and watch it improve.",
   },
 ];
 
@@ -42,22 +42,22 @@ const REPORT_PARTS = [
   {
     border: "border-l-accent",
     name: "Score out of 10",
-    body: "The first thing you see, with a one-line summary of how it went.",
+    body: "Know where you stand the moment you finish, with a one-line summary of how it went.",
   },
   {
     border: "border-l-ok",
     name: "What you did well",
-    body: "The strongest parts of your answers, so you know what to keep doing.",
+    body: "Your strongest moments, so you know exactly what to keep doing.",
   },
   {
     border: "border-l-teal",
     name: "Next steps",
-    body: "A few specific things to try next time to raise your score.",
+    body: "Specific, practical changes that will raise your score next time.",
   },
   {
     border: "border-l-violet",
     name: "Try saying it this way",
-    body: "One sentence you actually said, next to a stronger way to say it.",
+    body: "One of your own sentences, rewritten so it lands harder.",
   },
 ];
 
@@ -117,20 +117,19 @@ export default async function LandingPage({
                 Behavioral interview practice
               </p>
               <h1 className="text-[clamp(2rem,1.3rem+3vw,3.25rem)] leading-[1.05] font-[750] tracking-[-0.035em] text-white">
-                Practice answering interview questions out loud.
+                Walk into your next interview ready.
               </h1>
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-white/75">
-                An AI interviewer asks you behavioral questions by voice and follows up on what you
-                say. When you&rsquo;re done, you get a score out of 10 and feedback on each answer,
-                along with your recording and transcript.
+                Practice with an AI interviewer that asks real behavioral questions out loud, follows
+                up on what you say, and shows you exactly how to sharpen every answer.
               </p>
 
               <ul className="mt-7 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-white/85 sm:grid-cols-2">
                 {[
-                  "Questions are read out loud",
-                  "Follow-ups based on your answers",
-                  "Take as long as you need to think",
-                  "Past interviews saved in History",
+                  "A natural, human-sounding interviewer",
+                  "Follow-ups that react to your answers",
+                  "A score out of 10 every time",
+                  "Retry any question and compare",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <svg
@@ -157,8 +156,8 @@ export default async function LandingPage({
               <div className="flex items-center gap-3">
                 <BrandMark size={34} />
                 <div>
-                  <h2 className="h2">Get started</h2>
-                  <p className="text-sm text-ink-soft">Sign in to start an interview.</p>
+                  <h2 className="h2">Start practicing</h2>
+                  <p className="text-sm text-ink-soft">Your first mock interview is a click away.</p>
                 </div>
               </div>
 
@@ -216,10 +215,9 @@ export default async function LandingPage({
               )}
 
               <div className="mt-6 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-soft">
-                <p className="mb-1.5 font-semibold text-ink">Your answers are recorded</p>
-                We save the audio and transcript of every answer, and the people who run the app
-                can access them. You&rsquo;ll see the full details before your first
-                interview.
+                <p className="mb-1.5 font-semibold text-ink">Hear yourself back</p>
+                Every answer is saved with its recording and transcript, so you can listen back and
+                see exactly what to improve.
               </div>
             </div>
           </section>
@@ -230,7 +228,7 @@ export default async function LandingPage({
         <main className="flex-1">
           <section className="py-14" aria-labelledby="how">
             <h2 id="how" className="h1 mb-8">
-              How it works
+              Three steps to a stronger interview
             </h2>
             <ol className="grid gap-5 sm:grid-cols-3">
               {STEPS.map((step, i) => (
@@ -245,11 +243,11 @@ export default async function LandingPage({
 
           <section className="border-t border-line py-14" aria-labelledby="measures">
             <h2 id="measures" className="h1 mb-2">
-              What&rsquo;s in your report
+              Feedback you can actually use
             </h2>
             <p className="mb-8 max-w-2xl text-ink-soft">
-              Your score comes first. Every other section starts closed, so the report stays easy to
-              scan, and you open the ones you want to read.
+              No vague advice. Your report starts with your score, then breaks down what worked and
+              what to change, in a clean layout you can scan in seconds.
             </p>
             <dl className="grid gap-5 sm:grid-cols-2">
               {REPORT_PARTS.map((m, i) => (
@@ -265,10 +263,10 @@ export default async function LandingPage({
               ))}
             </dl>
 
-            <h3 className="h2 mt-10 mb-2">Stats for every answer</h3>
+            <h3 className="h2 mt-10 mb-2">The habits interviewers notice</h3>
             <p className="mb-5 max-w-2xl text-[0.9375rem] text-ink-soft">
-              Each answer also gets four stats, along with your recording and transcript. Anything
-              outside the usual range is marked as room to improve.
+              Every answer is measured on the four things that quietly make or break an interview,
+              so you can see them and fix them.
             </p>
             <dl className="grid gap-5 sm:grid-cols-2">
               {MEASURES.map((m) => (
@@ -285,7 +283,7 @@ export default async function LandingPage({
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-7 text-sm text-ink-faint">
-          <span>For practice only. Not a substitute for a real interview.</span>
+          <span>Practice out loud. Interview with confidence.</span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/docs" className="underline-offset-4 hover:underline">
               How it works
