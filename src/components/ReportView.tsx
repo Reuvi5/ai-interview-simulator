@@ -10,6 +10,8 @@ import type {
   ReportPayload,
   ReportTurn,
   RetryOf,
+  Star,
+  StarLevel,
 } from "@/lib/types";
 
 const POLL_MS = 2500;
@@ -109,6 +111,7 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
   const strengths = data.report?.strengths ?? [];
   const score = data.report?.score ?? null;
   const rephrase = data.report?.rephrase ?? null;
+  const practicePlan = data.report?.practicePlan ?? [];
 
   return (
     <div className="space-y-6">
@@ -318,6 +321,33 @@ export function ReportView({ initial, meta }: { initial: ReportPayload; meta: Re
         </Collapsible>
       )}
 
+      {status === "ready" && practicePlan.length > 0 && (
+        <Collapsible
+          id="plan"
+          tone="amber"
+          title="Your practice plan"
+          hint={`${practicePlan.length} quick exercise${practicePlan.length === 1 ? "" : "s"} to do before your next interview`}
+        >
+          <ol className="space-y-3.5">
+            {practicePlan.map((item, i) => (
+              <li key={`${i}-${item.text}`} className="flex gap-3.5">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-amber-soft text-[0.8125rem] font-semibold text-amber">
+                  {i + 1}
+                </span>
+                <span className="text-[0.9375rem] leading-relaxed">
+                  {item.text}
+                  {item.answerLabel && (
+                    <span className="ml-1.5 text-[0.8125rem] text-ink-faint">
+                      ({item.answerLabel})
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Collapsible>
+      )}
+
       {status === "ready" && rephrase && <RephraseCard rephrase={rephrase} />}
 
       {status === "ready" &&
@@ -378,7 +408,13 @@ function AnswerCard({
           <span className="mt-1 block text-[0.9375rem] font-[520]">{turn.question}</span>
         </span>
         <span className="mt-0.5 flex shrink-0 items-center gap-2">
-          {anyFlag(feedback) && <span className="pill bg-accent-soft text-accent-ink">Tip</span>}
+          {(feedback.tips.length > 0 || anyFlag(feedback)) && (
+            <span className="pill bg-accent-soft text-accent-ink">
+              {feedback.tips.length > 0
+                ? `${feedback.tips.length} tip${feedback.tips.length === 1 ? "" : "s"}`
+                : "Tip"}
+            </span>
+          )}
           <Chevron open={open} />
         </span>
       </button>
@@ -396,6 +432,27 @@ function AnswerCard({
               <span className="quote mt-1 block">{feedback.quote}</span>
             </blockquote>
           )}
+
+          {feedback.tips.length > 0 && (
+            <div className="mt-5">
+              <h3 className="text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
+                To work on
+              </h3>
+              <ul className="mt-2 space-y-2">
+                {feedback.tips.map((tip, i) => (
+                  <li key={i} className="flex gap-2.5 text-[0.9375rem] leading-relaxed">
+                    <span
+                      aria-hidden
+                      className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-accent"
+                    />
+                    {tip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {feedback.star && <StarRow star={feedback.star} />}
 
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <MeasureTile
@@ -492,6 +549,61 @@ function AnswerCard({
         </div>
       )}
     </section>
+  );
+}
+
+const STAR_PARTS: { key: keyof Star; name: string }[] = [
+  { key: "situation", name: "Situation" },
+  { key: "task", name: "Task" },
+  { key: "action", name: "Action" },
+  { key: "result", name: "Result" },
+];
+
+const STAR_LOOK: Record<StarLevel, { label: string; cls: string; icon: string }> = {
+  clear: { label: "Clear", cls: "bg-ok-soft text-ok", icon: "M4 10.5l4 4 8-9" },
+  brief: { label: "Brief", cls: "bg-amber-soft text-amber", icon: "M5 10h10" },
+  missing: { label: "Missing", cls: "bg-flag-soft text-flag", icon: "M6 6l8 8M14 6l-8 8" },
+};
+
+/** Which parts of the STAR structure the answer covered. Text, not color alone, carries the level. */
+function StarRow({ star }: { star: Star }) {
+  return (
+    <div className="mt-5">
+      <h3 className="text-[0.75rem] font-semibold tracking-wide text-ink-faint uppercase">
+        Story structure
+      </h3>
+      <p className="mt-1 text-[0.8125rem] text-ink-faint">
+        Strong answers cover the Situation, your Task, the Action you took, and the Result.
+      </p>
+      <ul className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {STAR_PARTS.map(({ key, name }) => {
+          const look = STAR_LOOK[star[key]];
+          return (
+            <li
+              key={key}
+              className="flex items-center gap-2 rounded-lg border border-line px-3 py-2"
+            >
+              <span className={`grid size-5 shrink-0 place-items-center rounded-full ${look.cls}`}>
+                <svg viewBox="0 0 20 20" className="size-3" aria-hidden>
+                  <path
+                    d={look.icon}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[0.875rem] font-semibold">{name}</span>
+                <span className="block text-[0.75rem] text-ink-soft">{look.label}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -772,6 +884,12 @@ const TONES = {
     stripe: "border-l-violet",
     icon: "bg-violet-soft text-violet",
     path: "M4 6h12M4 10h8M4 14h10",
+  },
+  amber: {
+    stripe: "border-l-amber",
+    icon: "bg-amber-soft text-amber",
+    // A target: practice aimed at one thing.
+    path: "M10 3.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
   },
 } as const;
 

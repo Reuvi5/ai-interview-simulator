@@ -154,3 +154,8 @@ ALTER TABLE interviews ADD COLUMN IF NOT EXISTS retry_of_turn_id uuid REFERENCES
 ALTER TABLE reports ADD COLUMN IF NOT EXISTS comparison jsonb;
 
 ALTER TABLE interviews ADD COLUMN IF NOT EXISTS max_followups int NOT NULL DEFAULT 2;
+
+-- Richer feedback: specific tips and STAR coverage per answer, and a practice plan.
+ALTER TABLE answer_feedback ADD COLUMN IF NOT EXISTS tips jsonb;
+ALTER TABLE answer_feedback ADD COLUMN IF NOT EXISTS star jsonb;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS practice_plan jsonb NOT NULL DEFAULT '[]'::jsonb;

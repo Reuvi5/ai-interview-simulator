@@ -59,6 +59,16 @@ const REPORT_PARTS = [
     name: "Try saying it this way",
     body: "One of your own sentences, rewritten so it lands harder.",
   },
+  {
+    border: "border-l-amber",
+    name: "Your practice plan",
+    body: "Quick exercises built on your own stories, so you know exactly what to rehearse next.",
+  },
+  {
+    border: "border-l-accent",
+    name: "Tips on every answer",
+    body: "Two specific things to work on per answer, plus a check of whether you covered the Situation, Task, Action and Result.",
+  },
 ];
 
 const PRIVACY_POINTS = [

@@ -10,9 +10,13 @@ import {
   type FillerHit,
 } from "./metrics";
 
+import type { PlanItem, Star, StarLevel } from "./types";
+
 export type AnalysisTurn = {
   id: string;
   label: string;
+  /** Follow-ups answer a narrow question, so STAR doesn't apply to them. */
+  isFollowUp?: boolean;
   question: string;
   transcript: string;
   answerLengthMs: number | null;
@@ -34,6 +38,8 @@ export type AnalyzedAnswer = {
   ramblingQuote: string | null;
   timeToStartMs: number | null;
   startFlagged: boolean;
+  tips: string[];
+  star: Star | null;
 };
 
 export type Fix = { text: string; answerLabel: string | null };
@@ -50,7 +56,48 @@ export type Analysis = {
   rephrase: Rephrase | null;
   /** Only for a retry: how this answer compares with the earlier attempt. */
   comparison: Comparison | null;
+  practicePlan: PlanItem[];
 };
+
+const STAR_LEVELS: StarLevel[] = ["clear", "brief", "missing"];
+const STAR_SCHEMA = {
+  type: "object",
+  properties: {
+    situation: { type: "string", enum: STAR_LEVELS },
+    task: { type: "string", enum: STAR_LEVELS },
+    action: { type: "string", enum: STAR_LEVELS },
+    result: { type: "string", enum: STAR_LEVELS },
+  },
+  required: ["situation", "task", "action", "result"],
+  additionalProperties: false,
+} as const;
+
+/** Keeps the model's STAR ratings to the three known levels. */
+export function checkStar(raw: Partial<Record<keyof Star, string>> | undefined): Star | null {
+  if (!raw) return null;
+  const level = (v: unknown): StarLevel | null =>
+    STAR_LEVELS.includes(v as StarLevel) ? (v as StarLevel) : null;
+  const star = {
+    situation: level(raw.situation),
+    task: level(raw.task),
+    action: level(raw.action),
+    result: level(raw.result),
+  };
+  if (Object.values(star).some((v) => v === null)) return null;
+  return star as Star;
+}
+
+/** Trims, drops blanks and duplicates, and caps the list. */
+export function cleanList(items: unknown[] | undefined, max: number): string[] {
+  const out: string[] = [];
+  for (const item of items ?? []) {
+    const t = String(item ?? "").trim();
+    if (!t || out.some((x) => normalize(x) === normalize(t))) continue;
+    out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
 
 export type Comparison = { summary: string; improved: string[]; stillToWorkOn: string };
 
@@ -135,6 +182,12 @@ export function checkRephrase(
   return null;
 }
 
+/** A, B, ... Z, then AA, AB ... for long custom interviews. */
+export function answerId(i: number): string {
+  const letter = (n: number) => String.fromCharCode(65 + n);
+  return i < 26 ? letter(i) : letter(Math.floor(i / 26) - 1) + letter(i % 26);
+}
+
 export function clampScore(n: unknown): number {
   const v = Math.round(Number(n));
   if (!Number.isFinite(v)) return 6;
@@ -149,13 +202,23 @@ const SCHEMA = {
       items: {
         type: "object",
         properties: {
-          answer_number: { type: "integer" },
+          answer_id: { type: "string" },
           note: { type: "string" },
           quote: { type: "string" },
           rambling: { type: "boolean" },
           rambling_quote: { type: "string" },
+          work_on: { type: "array", items: { type: "string" } },
+          star: STAR_SCHEMA,
         },
-        required: ["answer_number", "note", "quote", "rambling", "rambling_quote"],
+        required: [
+          "answer_id",
+          "note",
+          "quote",
+          "rambling",
+          "rambling_quote",
+          "work_on",
+          "star",
+        ],
         additionalProperties: false,
       },
     },
@@ -165,9 +228,9 @@ const SCHEMA = {
         type: "object",
         properties: {
           text: { type: "string" },
-          answer_number: { type: "integer" },
+          answer_id: { type: "string" },
         },
-        required: ["text", "answer_number"],
+        required: ["text", "answer_id"],
         additionalProperties: false,
       },
     },
@@ -177,9 +240,21 @@ const SCHEMA = {
         type: "object",
         properties: {
           text: { type: "string" },
-          answer_number: { type: "integer" },
+          answer_id: { type: "string" },
         },
-        required: ["text", "answer_number"],
+        required: ["text", "answer_id"],
+        additionalProperties: false,
+      },
+    },
+    practice_plan: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          text: { type: "string" },
+          answer_id: { type: "string" },
+        },
+        required: ["text", "answer_id"],
         additionalProperties: false,
       },
     },
@@ -188,16 +263,16 @@ const SCHEMA = {
     rephrase: {
       type: "object",
       properties: {
-        answer_number: { type: "integer" },
+        answer_id: { type: "string" },
         original: { type: "string" },
         improved: { type: "string" },
         why: { type: "string" },
       },
-      required: ["answer_number", "original", "improved", "why"],
+      required: ["answer_id", "original", "improved", "why"],
       additionalProperties: false,
     },
   },
-  required: ["answers", "fixes", "strengths", "score", "summary", "rephrase"],
+  required: ["answers", "fixes", "strengths", "practice_plan", "score", "summary", "rephrase"],
   additionalProperties: false,
 } as const;
 
@@ -250,10 +325,15 @@ export async function analyze(args: {
   previous?: PreviousAttempt | null;
 }): Promise<Analysis> {
   const previous = args.previous ?? null;
+  // Answers are keyed by letter, not number, so the model never confuses its
+  // key ("C") with an answer's label ("Answer 2").
+  const ids = args.turns.map((_, i) => answerId(i));
+  const indexFor = (id: unknown): number => ids.indexOf(String(id ?? "").trim().toUpperCase());
   const body = args.turns
     .map(
       (t, i) =>
-        `### [${i + 1}] ${t.label}\nQuestion: ${t.question}\nMeasured: ${measureSummary(t)}\n` +
+        `### [${ids[i]}] ${t.label}${t.isFollowUp ? " (follow-up)" : ""}\nQuestion: ${t.question}\n` +
+        `Measured: ${measureSummary(t)}\n` +
         `What the candidate said, verbatim:\n"""${t.transcript}"""`,
     )
     .join("\n\n");
@@ -263,17 +343,20 @@ export async function analyze(args: {
 
   const result = await chatJson<{
     answers: {
-      answer_number: number;
+      answer_id: string;
       note: string;
       quote: string;
       rambling: boolean;
       rambling_quote: string;
+      work_on: string[];
+      star: Partial<Record<keyof Star, string>>;
     }[];
-    fixes: { text: string; answer_number: number }[];
-    strengths: { text: string; answer_number: number }[];
+    fixes: { text: string; answer_id: string }[];
+    practice_plan: { text: string; answer_id: string }[];
+    strengths: { text: string; answer_id: string }[];
     score: number;
     summary: string;
-    rephrase: { answer_number: number; original: string; improved: string; why: string };
+    rephrase: { answer_id: string; original: string; improved: string; why: string };
     comparison?: { summary: string; improved: string[]; still_to_work_on: string };
   }>({
     step: "report",
@@ -290,9 +373,14 @@ export async function analyze(args: {
       "American spelling.",
     user:
       (args.targetRole ? `Target role: ${args.targetRole}\n\n` : "") +
-      `Answers to review. Each heading starts with its number in square brackets:\n\n${body}\n\n` +
-      `Return exactly one entry for every answer above, in the same order. Set answer_number to ` +
-      `the number in square brackets for that answer. Each entry has:\n` +
+      `Answers to review. Each heading starts with a letter ID in square brackets, followed by ` +
+      `the answer's label:\n\n${body}\n\n` +
+      `Important: whenever your text mentions an answer, call it by its label exactly as written ` +
+      `in its heading (for example "Answer 1, follow-up 1"). Never mention the letter IDs in your ` +
+      `text; they are only for the answer_id fields. The examples below show style only; never ` +
+      `copy them.\n\n` +
+      `Return exactly one entry for every answer above, in the same order. Set answer_id to the ` +
+      `letter in square brackets for that answer. Each entry has:\n` +
       `- note: two sentences on how well it answered the question asked. First name something ` +
       `specific the answer did well. Then give one suggestion, starting with "Next time, try". ` +
       `Do not mention filler words, timing or length here, because those are reported ` +
@@ -302,18 +390,39 @@ export async function analyze(args: {
       `- rambling: true only if the answer repeats a point it has already made, or never reaches ` +
       `an outcome or result. Otherwise false.\n` +
       `- rambling_quote: if rambling is true, a short span copied exactly from the answer showing ` +
-      `where it circles or trails off. If false, an empty string.\n\n` +
+      `where it circles or trails off. If false, an empty string.\n` +
+      `- work_on: exactly 2 specific things to work on in this answer, different from the ` +
+      `suggestion in the note and from each other. Each is one encouraging sentence that starts ` +
+      `with an action verb and names a specific detail, phrase or moment from THIS answer, such ` +
+      `as a vague phrase to replace, a missing step, a result that needs a number, or the order ` +
+      `of the story. Good: "Replace 'we handled it' with the two steps you took, like calling ` +
+      `the client and splitting up the tasks." Bad: "Be more specific about your actions." Someone who never heard the answer should still know exactly what to change.\n` +
+      `- star: how fully the answer covered each part of the STAR structure (Situation, Task, ` +
+      `Action, Result). Use "clear" if it was clearly covered, "brief" if it was touched on but ` +
+      `thin, and "missing" if it was not there. For an answer marked (follow-up), judge it ` +
+      `against what the follow-up asked, but still fill in all four.\n\n` +
       `Then return exactly ${strengthCount} strengths. Each one:\n` +
       `- is a specific thing the candidate did well, in one sentence, citing the evidence, in ` +
       `the style of "You gave a concrete number - in Answer 2 you cut load time by 40%."\n` +
-      `- sets answer_number to the bracketed number of the single answer it comes from\n` +
+      `- sets answer_id to the letter ID of the single answer it comes from\n` +
       `- is different from the other strengths. Rank them with the strongest first.\n\n` +
       `Then return exactly ${fixCount} fixes, framed as next steps. Each one:\n` +
       `- is a concrete change the candidate can make next time, not a restatement of a problem\n` +
-      `- sets answer_number to the bracketed number of the single answer it comes from\n` +
+      `- sets answer_id to the letter ID of the single answer it comes from\n` +
       `- is one encouraging sentence that starts with an action verb and cites the evidence, in ` +
       `the style of "Try leading with the result - in Answer 2 the outcome came near the end."\n` +
       `- is different from the other fixes. Rank them with the most valuable first.\n\n` +
+      `Then return a practice_plan of exactly 3 exercises to do before the next interview. ` +
+      `Each one:\n` +
+      `- is a concrete exercise the candidate can do on their own in a few minutes, built on ` +
+      `their actual stories and naming the story it uses, such as "Write the result of your ` +
+      `hackathon story in one sentence with a number, then say it out loud three times." Avoid vague verbs like "emphasize" or "highlight"; say exactly what to write, ` +
+      `say or time.\n` +
+      `- targets one of the most important areas to improve, not a strength\n` +
+      `- sets answer_id to the letter ID of the answer it builds on, or an empty string if it ` +
+      `applies to the whole interview\n` +
+      `- is different from the fixes: a fix says what to change, an exercise says how to ` +
+      `practice it.\n\n` +
       `Then give score: one whole number from 1 to 10 for the interview overall. Be ` +
       `encouraging, and when torn between two scores choose the higher one. Use this guide:\n` +
       `- 9-10: polished answers with a clear situation, specific actions and a result\n` +
@@ -327,7 +436,7 @@ export async function analyze(args: {
       `Also return rephrase: the single sentence from the whole interview with the most room to ` +
       `sound stronger - for example vague, hedging, rambling or passive - and a better way to ` +
       `say it.\n` +
-      `- answer_number: the bracketed number of the answer it comes from\n` +
+      `- answer_id: the letter ID of the answer it comes from\n` +
       `- original: one sentence of 6 to 45 words, copied EXACTLY from that answer's verbatim ` +
       `text, character for character\n` +
       `- improved: the same point said more clearly and confidently, as the candidate could say ` +
@@ -351,7 +460,9 @@ export async function analyze(args: {
         : ""),
     schemaName: "interview_report",
     schema: reportSchema(Boolean(previous)),
-    maxOutputTokens: 3400,
+    // Each answer now carries tips and a STAR rating, so allow room for long
+    // custom interviews.
+    maxOutputTokens: Math.min(12000, 4000 + args.turns.length * 260),
   });
 
   const returned = result.answers ?? [];
@@ -363,7 +474,7 @@ export async function analyze(args: {
 
   args.turns.forEach((turn, index) => {
     const found =
-      returned.find((a) => Number(a.answer_number) === index + 1) ??
+      returned.find((a) => indexFor(a.answer_id) === index) ??
       (positional ? returned[index] : undefined);
     const fillers = countFillers(turn.transcript);
     const rate = fillerPerMinute(fillers.count, turn.answerLengthMs);
@@ -391,12 +502,14 @@ export async function analyze(args: {
       ramblingQuote,
       timeToStartMs: turn.timeToStartMs,
       startFlagged: turn.timeToStartMs !== null && turn.timeToStartMs > SLOW_START_MS,
+      tips: cleanList(found?.work_on, 2),
+      star: turn.isFollowUp ? null : checkStar(found?.star),
     });
   });
 
-  const labelFor = (n: unknown): string | null => {
-    const i = Number(n) - 1;
-    return Number.isInteger(i) && i >= 0 && i < args.turns.length ? args.turns[i].label : null;
+  const labelFor = (id: unknown): string | null => {
+    const i = indexFor(id);
+    return i >= 0 ? args.turns[i].label : null;
   };
 
   const fixes: Fix[] = [];
@@ -408,7 +521,7 @@ export async function analyze(args: {
     fixes.push({ text: t, answerLabel: label });
   };
 
-  for (const f of result.fixes ?? []) pushFix(f.text, labelFor(f.answer_number));
+  for (const f of result.fixes ?? []) pushFix(f.text, labelFor(f.answer_id));
   for (const f of derivedFixes(answers)) pushFix(f.text, f.answerLabel);
 
   const strengths: Fix[] = [];
@@ -416,7 +529,7 @@ export async function analyze(args: {
     const t = s.text?.trim();
     if (!t || strengths.length >= strengthCount) continue;
     if (strengths.some((x) => normalize(x.text) === normalize(t))) continue;
-    strengths.push({ text: t, answerLabel: labelFor(s.answer_number) });
+    strengths.push({ text: t, answerLabel: labelFor(s.answer_id) });
   }
 
   return {
@@ -425,8 +538,20 @@ export async function analyze(args: {
     strengths,
     score: clampScore(result.score),
     summary: result.summary?.trim() ?? "",
-    rephrase: checkRephrase(result.rephrase, args.turns),
+    rephrase: checkRephrase(
+      result.rephrase
+        ? { ...result.rephrase, answer_number: indexFor(result.rephrase.answer_id) + 1 }
+        : undefined,
+      args.turns,
+    ),
     comparison: previous ? checkComparison(result.comparison) : null,
+    practicePlan: cleanList(
+      (result.practice_plan ?? []).map((p) => p.text),
+      3,
+    ).map((text) => {
+      const item = (result.practice_plan ?? []).find((p) => p.text?.trim() === text);
+      return { text, answerLabel: item ? labelFor(item.answer_id) : null };
+    }),
   };
 }
 

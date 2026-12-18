@@ -118,6 +118,10 @@ export default async function DocsPage() {
                   <strong className="font-semibold">Try saying it this way</strong>: one sentence
                   you actually said, next to a stronger way to say it and why it works better.
                 </Bullet>
+                <Bullet>
+                  <strong className="font-semibold">Your practice plan</strong>: three quick
+                  exercises built on your own stories, to do before your next interview.
+                </Bullet>
               </ul>
               <p className="mt-3">
                 Each answer also gets its own section, titled with the question, with:
@@ -130,6 +134,15 @@ export default async function DocsPage() {
                 <Bullet>
                   <strong className="font-semibold">A quote</strong> from your answer that the
                   feedback refers to.
+                </Bullet>
+                <Bullet>
+                  <strong className="font-semibold">To work on</strong>: two specific changes for
+                  that answer, like a vague phrase to replace or a result that needs a number.
+                </Bullet>
+                <Bullet>
+                  <strong className="font-semibold">Story structure</strong>: whether your answer
+                  covered the Situation, your Task, the Action you took, and the Result (the STAR
+                  method interviewers listen for).
                 </Bullet>
                 <Bullet>
                   <strong className="font-semibold">Four stats</strong>, each marked Good or Room to

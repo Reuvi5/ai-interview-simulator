@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkComparison, checkRephrase, clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
+import { answerId, checkComparison, checkRephrase, checkStar, cleanList, clampScore, derivedFixes, verifyQuote, type AnalyzedAnswer } from "../src/lib/analyzer";
 
 const TRANSCRIPT =
   "Last spring my project partner wanted to rewrite our whole backend two weeks before the " +
@@ -45,6 +45,8 @@ function answer(overrides: Partial<AnalyzedAnswer>): AnalyzedAnswer {
     ramblingQuote: null,
     timeToStartMs: 3_000,
     startFlagged: false,
+    tips: [],
+    star: null,
     ...overrides,
   };
 }
@@ -122,4 +124,31 @@ test("checkComparison tidies the comparison and drops an empty one", () => {
     improved: ["a", "b", "c"],
     stillToWorkOn: "Next time, try ending on the result.",
   });
+});
+
+test("STAR ratings are kept only when all four parts use a known level", () => {
+  assert.deepEqual(
+    checkStar({ situation: "clear", task: "brief", action: "clear", result: "missing" }),
+    { situation: "clear", task: "brief", action: "clear", result: "missing" },
+  );
+  assert.equal(checkStar({ situation: "clear", task: "great", action: "clear", result: "clear" }), null);
+  assert.equal(checkStar({ situation: "clear" }), null);
+  assert.equal(checkStar(undefined), null);
+});
+
+test("tip lists drop blanks and repeats and respect the cap", () => {
+  assert.deepEqual(cleanList(["  Lead with the result. ", "", "lead with the result", "Name your role.", "Extra"], 2), [
+    "Lead with the result.",
+    "Name your role.",
+  ]);
+  assert.deepEqual(cleanList(undefined, 3), []);
+});
+
+test("answer IDs are letters, and stay unique past Z", () => {
+  assert.equal(answerId(0), "A");
+  assert.equal(answerId(25), "Z");
+  assert.equal(answerId(26), "AA");
+  assert.equal(answerId(31), "AF");
+  const ids = Array.from({ length: 32 }, (_, i) => answerId(i));
+  assert.equal(new Set(ids).size, 32);
 });

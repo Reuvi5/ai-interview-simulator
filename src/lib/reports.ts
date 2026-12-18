@@ -25,6 +25,7 @@ type ReportDbRow = {
   strengths?: { text: string; answerLabel: string | null }[] | null;
   rephrase?: ReportRow["rephrase"];
   comparison?: ReportRow["comparison"];
+  practice_plan?: ReportRow["practicePlan"] | null;
   error: string | null;
   attempts: number;
   ready_at: string | null;
@@ -43,6 +44,7 @@ function toReport(r: ReportDbRow): ReportRow {
     strengths: r.strengths ?? [],
     rephrase: r.rephrase ?? null,
     comparison: r.comparison ?? null,
+    practicePlan: r.practice_plan ?? [],
     error: r.error,
     attempts: r.attempts,
     readyAt: r.ready_at ? new Date(r.ready_at).toISOString() : null,
@@ -78,6 +80,8 @@ type FeedbackDbRow = {
   rambling_quote: string | null
   time_to_start_ms: number | null
   start_flagged: boolean;
+  tips?: string[] | null;
+  star?: AnswerFeedbackRow["star"];
 };
 
 export async function getAnswerFeedback(reportId: string): Promise<AnswerFeedbackRow[]> {
@@ -126,6 +130,8 @@ function toFeedback(r: FeedbackDbRow): AnswerFeedbackRow {
     ramblingQuote: r.rambling_quote,
     timeToStartMs: r.time_to_start_ms,
     startFlagged: r.start_flagged,
+    tips: r.tips ?? [],
+    star: r.star ?? null,
   };
 }
 
@@ -203,6 +209,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
       turns: usable.map((t) => ({
         id: t.id,
         label: turnLabel(t),
+        isFollowUp: t.kind === "followup",
         question: t.questionText,
         transcript: (t.answerTranscript ?? t.liveTranscript ?? "").trim(),
         answerLengthMs: t.answerLengthMs,
@@ -230,11 +237,12 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
         (s) => s`
           INSERT INTO answer_feedback (report_id, turn_id, note, quote, filler_count,
             filler_per_min, filler_flagged, filler_examples, answer_length_ms, length_flagged,
-            rambling, rambling_quote, time_to_start_ms, start_flagged)
+            rambling, rambling_quote, time_to_start_ms, start_flagged, tips, star)
           VALUES (${report.id}, ${a.turnId}, ${a.note}, ${a.quote}, ${a.fillerCount},
             ${a.fillerPerMin}, ${a.fillerFlagged}, ${JSON.stringify(a.fillerHits.slice(0, 12))}::jsonb,
             ${a.answerLengthMs}, ${a.lengthFlagged}, ${a.rambling}, ${a.ramblingQuote},
-            ${a.timeToStartMs}, ${a.startFlagged})
+            ${a.timeToStartMs}, ${a.startFlagged}, ${JSON.stringify(a.tips)}::jsonb,
+            ${a.star ? JSON.stringify(a.star) : null}::jsonb)
         `,
       );
     }
@@ -247,6 +255,7 @@ export async function generateReport(interview: Interview): Promise<ReportRow> {
                            strengths = ${JSON.stringify(analysis.strengths)}::jsonb,
                            rephrase = ${analysis.rephrase ? JSON.stringify(analysis.rephrase) : null}::jsonb,
                            comparison = ${analysis.comparison ? JSON.stringify(analysis.comparison) : null}::jsonb,
+                           practice_plan = ${JSON.stringify(analysis.practicePlan)}::jsonb,
                            prompt_version = ${PROMPT_VERSION}, model = ${env.chatModel}
         WHERE id = ${report.id}
       `,

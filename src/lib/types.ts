@@ -97,6 +97,8 @@ export type ReportRow = {
   rephrase: { original: string; improved: string; why: string; answerLabel: string | null } | null;
   /** Only on a retry: how this attempt compares with the first one. */
   comparison: Comparison | null;
+  /** Exercises for before the next interview. Empty on older reports. */
+  practicePlan: PlanItem[];
   error: string | null;
   attempts: number;
   readyAt: string | null;
@@ -116,6 +118,10 @@ export type AnswerFeedbackRow = {
   ramblingQuote: string | null;
   timeToStartMs: number | null;
   startFlagged: boolean;
+  /** Specific things to work on in this answer. Empty on older reports. */
+  tips: string[];
+  /** STAR coverage, for main answers only. Null for follow-ups and older reports. */
+  star: Star | null;
 };
 
 export type Viewer = { accountId: string; email: string };
@@ -142,6 +148,13 @@ export type ReportTurn = {
 };
 
 export type Comparison = { summary: string; improved: string[]; stillToWorkOn: string };
+
+/** How fully an answer covered one part of the STAR structure. */
+export type StarLevel = "clear" | "brief" | "missing";
+export type Star = { situation: StarLevel; task: StarLevel; action: StarLevel; result: StarLevel };
+
+/** One exercise in the practice plan, optionally tied to the answer it builds on. */
+export type PlanItem = { text: string; answerLabel: string | null };
 
 /** The earlier answer a retry is compared against. */
 export type RetryOf = {
