@@ -342,3 +342,16 @@ body {
   border: 2px solid var(--color-live);
   animation: pulse-ring 1.6s cubic-bezier(0.3, 0, 0.2, 1) infinite;
 }
+
+/* Dropdown lists fade and slide in instead of popping open. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.menu-in {
+  animation: menu-in 120ms ease-out;
+  transform-origin: top;
+}

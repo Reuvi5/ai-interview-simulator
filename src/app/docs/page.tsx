@@ -68,9 +68,9 @@ export default async function DocsPage() {
                 Sign in with your Google account. That&rsquo;s it, no forms to fill out.
               </Step>
               <Step n={2} title="Set up">
-                Optionally pick a field and a position level, and type a job title or details, like
-                &ldquo;Frontend intern at a startup.&rdquo; The questions will be tailored to what
-                you choose. Pick Short (3 questions) or
+                Optionally choose the job you&rsquo;re preparing for: pick a field from the list, or
+                type any job into the same box, like &ldquo;Frontend intern at a startup.&rdquo; You
+                can also pick a position level. The questions will be tailored to what you choose. Pick Short (3 questions) or
                 Standard (5 questions), or choose Custom to set your own number of questions (1 to
                 8) and follow-ups per question (none, or up to 3). Then test your microphone. You can start once it picks up
                 your voice.

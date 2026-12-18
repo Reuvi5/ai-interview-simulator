@@ -11,10 +11,11 @@ import {
   MIN_QUESTIONS,
   type LengthKey,
 } from "@/lib/types";
+import { Combobox } from "./Combobox";
 import { MicCheck } from "./MicCheck";
 import { Select } from "./Select";
 
-/** Broad job fields for the first dropdown. "" means no field was picked. */
+/** Suggested jobs for the job box. People can also type their own. */
 const FIELDS = [
   "Software engineering",
   "Data and analytics",
@@ -33,10 +34,9 @@ const FIELDS = [
   "Research",
 ];
 
-/** Position levels for the second dropdown. "" means no level was picked. */
+/** Position levels for the level dropdown. "" means no level was picked. */
 const LEVELS = ["Internship", "Entry level", "Mid level", "Senior", "Manager or team lead"];
 
-/** Combines the two dropdowns and the typed details into one role description. */
 const LENGTH_OPTIONS: { key: LengthKey; label: string; blurb: string }[] = [
   { key: "short", label: LENGTHS.short.label, blurb: LENGTHS.short.blurb },
   { key: "standard", label: LENGTHS.standard.label, blurb: LENGTHS.standard.blurb },
@@ -66,8 +66,9 @@ function lengthSummary(questions: number, followUps: number): string {
   return `Each question gets ${each} based on what you say, so expect ${total} in total.`;
 }
 
-function describeRole(field: string, level: string, details: string): string {
-  return [level, field, details.trim()].filter(Boolean).join(", ");
+/** Combines the job and the level into one role description. */
+function describeRole(job: string, level: string): string {
+  return [level, job.trim()].filter(Boolean).join(", ");
 }
 
 type Props = {
@@ -80,9 +81,8 @@ type Props = {
 export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
   const router = useRouter();
   const [caps, setCaps] = useState<Capabilities | null>(null);
-  const [field, setField] = useState("");
+  const [job, setJob] = useState("");
   const [level, setLevel] = useState("");
-  const [role, setRole] = useState("");
   const [length, setLength] = useState<LengthKey>("short");
   const [customQuestions, setCustomQuestions] = useState("4");
   const [customFollowUps, setCustomFollowUps] = useState(String(DEFAULT_FOLLOWUPS));
@@ -105,7 +105,7 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          targetRole: describeRole(field, level, role),
+          targetRole: describeRole(job, level),
           length,
           ...(length === "custom" ? { questions, followUps } : {}),
         }),
@@ -193,15 +193,14 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
               <span className="font-normal text-ink-faint">(optional)</span>
             </legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Select
-                label="Field"
-                placeholder="Select a field"
-                value={field}
-                onChange={setField}
-                options={[
-                  { value: "", label: "No preference" },
-                  ...FIELDS.map((f) => ({ value: f, label: f })),
-                ]}
+              <Combobox
+                label="Job"
+                placeholder="Pick a field or type a job"
+                value={job}
+                onChange={setJob}
+                options={FIELDS}
+                maxLength={80}
+                disabled={blocked}
               />
               <Select
                 label="Position level"
@@ -214,20 +213,8 @@ export function SetupForm({ capReached, remaining, cap, resetsAt }: Props) {
                 ]}
               />
             </div>
-            <label htmlFor="role" className="sr-only">
-              Job title or details
-            </label>
-            <input
-              id="role"
-              className="field mt-3"
-              placeholder="Job title or details, like Frontend intern at a startup"
-              value={role}
-              maxLength={80}
-              autoComplete="off"
-              onChange={(e) => setRole(e.target.value)}
-            />
             <p className="mt-1.5 text-[0.8125rem] text-ink-faint">
-              Questions will be tailored to what you pick. Leave it all blank for general questions.
+              Choose a field from the list or type any job, like Frontend intern at a startup. Leave it blank for general questions.
             </p>
           </fieldset>
 
